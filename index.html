@@ -3,233 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مذاكرتي — بأسلوب Knowunity</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <title>مذاكرتي</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: "Segoe UI", Tahoma, sans-serif;
-    }
     body {
-      margin: 0;
-      background-color: #f4f6fb;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f6fb;
       color: #0f172a;
-      min-height: 100vh;
-    }
-    header {
-      background-color: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-badge {
-      background-color: #5b4cf5;
-      color: #ffffff;
-      font-weight: bold;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-    }
-    .brand h1 {
       margin: 0;
-      font-size: 1.1rem;
-      color: #0f172a;
+      padding: 20px;
     }
-    .api-box {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+    .box {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
     }
-    .api-box input {
-      padding: 7px 10px;
+    input, textarea, button {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
-      width: 190px;
-      direction: ltr;
+      font-size: 15px;
+      box-sizing: border-box;
     }
-    .model-input {
-      width: 165px;
-    }
-    .api-box button {
-      background-color: #5b4cf5;
-      color: #ffffff;
+    button {
+      background: #4f46e5;
+      color: #fff;
       border: none;
-      padding: 7px 14px;
-      border-radius: 8px;
-      cursor: pointer;
       font-weight: bold;
+      cursor: pointer;
     }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 350px;
-      gap: 18px;
-      padding: 18px;
-      max-width: 1400px;
-      margin: 0 auto;
+    .card {
+      background: #eef2ff;
+      border-right: 4px solid #4f46e5;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 12px;
+      line-height: 1.7;
     }
-    @media (max-width: 920px) {
-      .layout {
-        grid-template-columns: 1fr;
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>✨ صفحة المذاكرة — اختبار التشغيل</h2>
+
+    <label>مفتاح Gemini API:</label>
+    <input type="password" id="apiKey" placeholder="الصق المفتاح هنا" />
+
+    <label>اسم النموذج:</label>
+    <input type="text" id="model" value="gemini-3.5-flash-lite" />
+
+    <label>اكتب موضوع الدرس أو الصق نصه:</label>
+    <textarea id="lesson" rows="5" placeholder="مثال: اشرح لي الجهاز العصبي باختصار"></textarea>
+
+    <button type="button" onclick="runStudy()">اشرح الدرس الآن</button>
+
+    <div id="status" style="font-weight:bold;color:#4f46e5;"></div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    window.onload = function () {
+      var k = localStorage.getItem("gemini_study_key");
+      var m = localStorage.getItem("gemini_study_model");
+      if (k) document.getElementById("apiKey").value = k;
+      if (m) document.getElementById("model").value = m;
+    };
+
+    async function runStudy() {
+      var key = document.getElementById("apiKey").value.trim();
+      var model = document.getElementById("model").value.trim() || "gemini-3.5-flash-lite";
+      var lesson = document.getElementById("lesson").value.trim();
+      var status = document.getElementById("status");
+      var output = document.getElementById("output");
+
+      if (!key) return alert("اكتب مفتاح API أولاً");
+      if (!lesson) return alert("اكتب نص الدرس أولاً");
+
+      localStorage.setItem("gemini_study_key", key);
+      localStorage.setItem("gemini_study_model", model);
+
+      status.textContent = "جاري الشرح...";
+      output.innerHTML = "";
+
+      try {
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: "اشرح هذا الدرس لطالب في أول ثانوي بأسلوب منظم ونقاط واضحة ومثال بسيط:\n" + lesson
+              }]
+            }]
+          })
+        });
+
+        var data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
+        }
+
+        var text = data.candidates[0].content.parts[0].text;
+        output.innerHTML = '<div class="card">' + text.replace(/\n/g, "<br>") + "</div>";
+        status.textContent = "✅ تم الشرح بنجاح";
+      } catch (e) {
+        status.textContent = "❌ خطأ: " + e.message;
       }
     }
-    .panel,
-    .study-stage {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
-    }
-    .panel {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-self: start;
-    }
-    label {
-      font-weight: bold;
-      font-size: 0.88rem;
-      color: #475569;
-    }
-    input[type="file"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      font-size: 0.9rem;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    textarea {
-      resize: vertical;
-      min-height: 115px;
-    }
-    .btn {
-      background-color: #5b4cf5;
-      color: #ffffff;
-      border: none;
-      padding: 11px 14px;
-      border-radius: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }
-    .btn:hover {
-      background-color: #493ae0;
-    }
-    .btn:disabled {
-      background-color: #94a3b8;
-      cursor: not-allowed;
-    }
-    .btn-ghost {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .btn-ghost:hover {
-      background-color: #e2e8f0;
-    }
-    .controls-row {
-      display: flex;
-      gap: 8px;
-    }
-    .controls-row .btn-ghost {
-      flex: 1;
-    }
-    .status {
-      font-size: 0.84rem;
-      color: #5b4cf5;
-      font-weight: bold;
-      word-break: break-word;
-      padding-top: 4px;
-    }
-    .study-stage {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-height: 520px;
-    }
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 12px;
-    }
-    .topic-pill {
-      background-color: #eef2ff;
-      color: #5b4cf5;
-      font-weight: bold;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-    }
-    .nav-btns {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .nav-btn {
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background-color: #ffffff;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .nav-btn:hover {
-      background-color: #f8fafc;
-    }
-    .tabs-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tab-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background-color: #f8fafc;
-      color: #475569;
-      font-size: 0.82rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .tab-chip.active {
-      background-color: #5b4cf5;
-      color: #ffffff;
-      border-color: #5b4cf5;
-    }
-    .flash-card {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card-tag {
-      display: inline-block;
-      width: fit-content;
-      background-color: #e0f2fe;
-      color: #0369a1;
-      font-weight: bold;
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius
+  </script>
+</body>
+</html>
