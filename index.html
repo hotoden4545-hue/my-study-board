@@ -8,7 +8,7 @@
   <style>
     :root {
       --primary: #1d4ed8;
-      --primary-light: #eff6ff;
+      --primary-dark: #1e3a8a;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -44,12 +44,10 @@
       padding: 6px 10px;
       border-radius: 6px;
       border: none;
-      width: 210px;
+      width: 200px;
       direction: ltr;
     }
-    .model-input {
-      width: 165px !important;
-    }
+    .model-input { width: 165px !important; }
     .api-box button {
       background: #0f172a;
       color: white;
@@ -60,12 +58,12 @@
     }
     .main-container {
       display: grid;
-      grid-template-columns: 1fr 350px;
+      grid-template-columns: 1fr 360px;
       gap: 16px;
       padding: 16px;
       flex: 1;
     }
-    @media (max-width: 850px) {
+    @media (max-width: 900px) {
       .main-container { grid-template-columns: 1fr; }
     }
     .panel {
@@ -75,17 +73,23 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    label { font-weight: bold; font-size: 0.9rem; color: #334155; }
+    label { font-weight: bold; font-size: 0.88rem; color: #334155; }
     input[type="file"], textarea, select {
       width: 100%;
       padding: 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.9rem;
+      background: #fff;
     }
-    textarea { resize: vertical; min-height: 140px; }
+    textarea { resize: vertical; min-height: 120px; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     .btn {
       background: var(--primary);
       color: white;
@@ -106,7 +110,7 @@
     .board-wrapper {
       position: relative;
       flex: 1;
-      min-height: 460px;
+      min-height: 480px;
       background: #ffffff;
       border: 2px solid var(--primary);
       border-radius: 12px;
@@ -124,7 +128,7 @@
       background: #0f172a;
       color: #f8fafc;
       padding: 12px 16px;
-      min-height: 54px;
+      min-height: 56px;
       font-size: 1rem;
       line-height: 1.5;
     }
@@ -139,10 +143,10 @@
 <body>
 
 <header>
-  <h1>🎓 سبورتي الذكية للمذاكرة (رسم + صوت)</h1>
+  <h1>🎓 سبورتي الذكية للمذاكرة (رسم متحرك + صوت)</h1>
   <div class="api-box">
     <input type="password" id="apiKeyInput" placeholder="مفتاح Gemini API" />
-    <input type="text" id="modelInput" class="model-input" placeholder="النموذج (مثال: gemini-2.5-flash)" />
+    <input type="text" id="modelInput" class="model-input" placeholder="النموذج" />
     <button onclick="saveSettings()">حفظ</button>
   </div>
 </header>
@@ -151,7 +155,7 @@
   <div class="board-wrapper">
     <canvas id="whiteboard"></canvas>
     <div class="subtitle-bar">
-      <span id="subtitleText">هنا سيظهر نص الشرح المتزامن مع الصوت والرسم...</span>
+      <span id="subtitleText">هنا سيظهر نص الشرح المتزامن مع الصوت والرسم المتحرك...</span>
     </div>
   </div>
 
@@ -160,7 +164,7 @@
     <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
 
     <label>2. أو الصق نص الدرس / السؤال هنا:</label>
-    <textarea id="lessonText" placeholder="مثال: اشرح لي الخصائص العامة للحيوانات والتناظر..."></textarea>
+    <textarea id="lessonText" placeholder="مثال: اشرح لي نظرية فيثاغورس..."></textarea>
 
     <label>3. أسلوب الشرح:</label>
     <select id="explainStyle">
@@ -169,12 +173,27 @@
       <option value="ملخص سريع للاختبار مع سؤال في النهاية">ملخص سريع للاختبار + سؤال</option>
     </select>
 
+    <div class="row-2">
+      <div>
+        <label>صوت القراءة:</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div>
+        <label>السرعة:</label>
+        <select id="rateSelect">
+          <option value="0.9">هادئة (0.9x)</option>
+          <option value="1.0" selected>طبيعية (1.0x)</option>
+          <option value="1.15">أسرع قليلاً (1.15x)</option>
+        </select>
+      </div>
+    </div>
+
     <button class="btn" id="startBtn" onclick="startLesson()">▶️ ابدأ الشرح بالرسم والصوت</button>
     <div class="controls-row">
-      <button class="btn btn-secondary" onclick="stopSpeech()">⏹️ إيقاف الصوت</button>
+      <button class="btn btn-secondary" onclick="stopSpeech()">⏹️ إيقاف</button>
       <button class="btn btn-secondary" onclick="clearBoard()">🧹 مسح السبورة</button>
     </div>
-    <div class="status" id="statusMsg">جاهز! احفظ المفتاح ثم ارفع ملفك أو اكتب الدرس.</div>
+    <div class="status" id="statusMsg">جاهز! اختر الصوت واضغط ابدأ الشرح.</div>
   </div>
 </div>
 
@@ -184,36 +203,67 @@
   const canvas = document.getElementById('whiteboard');
   const ctx = canvas.getContext('2d');
   let isPlaying = false;
+  let availableVoices = [];
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width, 300);
-    canvas.height = Math.max(rect.height, 300);
+    canvas.width = Math.max(rect.width, 320);
+    canvas.height = Math.max(rect.height, 360);
   }
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
+
+  // تحميل الأصوات العربية وتفضيل الأصوات الطبيعية
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    availableVoices = window.speechSynthesis.getVoices();
+    const select = document.getElementById('voiceSelect');
+    if (!select) return;
+
+    const arabicVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    const list = arabicVoices.length ? arabicVoices : availableVoices;
+
+    select.innerHTML = '';
+    list.forEach((voice, idx) => {
+      const opt = document.createElement('option');
+      opt.value = voice.name;
+      const isNatural = /natural|online|neural|premium|siri|google/i.test(voice.name);
+      opt.textContent = `${voice.name}${isNatural ? ' ⭐' : ''}`;
+      if (isNatural && idx === 0) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    // اختيار أفضل صوت طبيعي تلقائياً إذا وُجد
+    const preferred = list.find(v => /natural|online|neural/i.test(v.name)) || list[0];
+    if (preferred) select.value = preferred.name;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
 
   window.onload = () => {
     const savedKey = localStorage.getItem('gemini_study_key');
     const savedModel = localStorage.getItem('gemini_study_model');
     if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-    document.getElementById('modelInput').value = savedModel || 'gemini-2.5-flash';
+    document.getElementById('modelInput').value = savedModel || 'gemini-3.5-flash-lite';
+    loadVoices();
   };
 
   function saveSettings() {
     const key = document.getElementById('apiKeyInput').value.trim();
-    const model = document.getElementById('modelInput').value.trim() || 'gemini-2.5-flash';
+    const model = document.getElementById('modelInput').value.trim() || 'gemini-3.5-flash-lite';
     if (!key) return alert('الرجاء إدخال مفتاح API أولاً.');
     localStorage.setItem('gemini_study_key', key);
     localStorage.setItem('gemini_study_model', model);
-    setStatus(`✅ تم حفظ المفتاح والنموذج (${model}) في متصفحك.`);
+    setStatus(`✅ تم حفظ الإعدادات (${model}).`);
   }
 
   function setStatus(msg) {
     document.getElementById('statusMsg').textContent = msg;
   }
 
-  // محاولة دمج الحروف العربية المفصولة في بعض ملفات PDF
   function cleanArabicSpacing(text) {
     return text
       .replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1')
@@ -225,7 +275,6 @@
     const file = event.target.files[0];
     if (!file) return;
     setStatus('⏳ جاري استخراج النص من الملف...');
-
     try {
       if (file.type === 'application/pdf') {
         const arrayBuffer = await file.arrayBuffer();
@@ -235,19 +284,18 @@
         for (let i = 1; i <= maxPages; i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
-          const pageText = content.items.map(item => item.str).join(' ');
-          fullText += cleanArabicSpacing(pageText) + '\n';
+          fullText += cleanArabicSpacing(content.items.map(item => item.str).join(' ')) + '\n';
         }
         document.getElementById('lessonText').value = fullText.trim();
         setStatus(`✅ تم استخراج النص من ${maxPages} صفحات.`);
       } else {
         const text = await file.text();
         document.getElementById('lessonText').value = cleanArabicSpacing(text);
-        setStatus('✅ تم تحميل الملف النصي بنجاح.');
+        setStatus('✅ تم تحميل الملف النصي.');
       }
     } catch (err) {
       console.error(err);
-      setStatus('❌ تعذر قراءة الملف. جرّب نسخ النص أو كتابة الموضوع.');
+      setStatus('❌ تعذر قراءة الملف. جرّب نسخ النص.');
     }
   }
 
@@ -259,36 +307,139 @@
   function stopSpeech() {
     isPlaying = false;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setStatus('⏹️ تم إيقاف الشرح الصوتي.');
+    setStatus('⏹️ تم إيقاف الشرح.');
   }
 
-  function drawStepOnBoard(step, index) {
-    const padding = 20;
-    const cols = canvas.width < 600 ? 1 : 2;
-    const col = index % cols;
-    const row = Math.floor(index / cols);
+  // رسم شكل توضيحي ديناميكي حسب نوع الرسم
+  function drawVisualDiagram(shape, x, y, w, h, progress) {
+    ctx.save();
+    ctx.strokeStyle = '#0f766e';
+    ctx.fillStyle = '#ccfbf1';
+    ctx.lineWidth = 2.2;
 
-    const boxW = (canvas.width - padding * (cols + 1)) / cols;
-    const boxH = 120;
-    const x = padding + col * (boxW + padding);
-    const y = padding + row * (boxH + 28);
+    if (shape === 'triangle') {
+      const tw = Math.min(w * 0.45, 130) * progress;
+      const th = Math.min(h * 0.55, 75) * progress;
+      const baseX = x + 22;
+      const baseY = y + h - 22;
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.lineTo(baseX + tw, baseY);
+      ctx.lineTo(baseX, baseY - th);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.fillStyle = index === 0 ? '#dbeafe' : '#f8fafc';
-    ctx.strokeStyle = '#1d4ed8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x, y, boxW, boxH, 12);
-    ctx.fill();
-    ctx.stroke();
+      if (progress > 0.7) {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px Tahoma';
+        ctx.fillText('أ', baseX - 14, baseY - th / 2);
+        ctx.fillText('ب', baseX + tw / 2, baseY + 14);
+        ctx.fillText('جـ', baseX + tw / 2 + 12, baseY - th / 2);
+      }
+    } else if (shape === 'cycle') {
+      const r = 28 * progress;
+      const cx = x + 48;
+      const cy = y + h / 2 + 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2 * progress);
+      ctx.stroke();
+    } else if (shape === 'compare') {
+      const barW = 42 * progress;
+      ctx.fillStyle = '#bfdbfe';
+      ctx.fillRect(x + 20, y + 48, barW, 24);
+      ctx.strokeRect(x + 20, y + 48, barW, 24);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(x + 20, y + 80, barW * 0.78, 24);
+      ctx.strokeRect(x + 20, y + 80, barW * 0.78, 24);
+    }
+    ctx.restore();
+  }
 
-    ctx.fillStyle = '#1e3a8a';
-    ctx.font = 'bold 15px Tahoma, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${index + 1}. ${step.title}`, x + boxW - 14, y + 26, boxW - 28);
+  // رسم متحرك تدريجي لكل بطاقة وسهم على السبورة
+  function animateStepOnBoard(step, index) {
+    return new Promise((resolve) => {
+      const padding = 20;
+      const cols = canvas.width < 650 ? 1 : 2;
+      const col = index % cols;
+      const row = Math.floor(index / cols);
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '13.5px Tahoma, sans-serif';
-    wrapText(ctx, step.boardText, x + boxW - 14, y + 52, boxW - 28, 19);
+      const boxW = (canvas.width - padding * (cols + 1)) / cols;
+      const boxH = 140;
+      const x = padding + col * (boxW + padding);
+      const y = padding + row * (boxH + 34);
+
+      const duration = 550;
+      const startTime = performance.now();
+
+      function frame(now) {
+        if (!isPlaying) return resolve();
+        const t = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        // رسم سهم متحرك من الخطوة السابقة
+        if (index > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          if (cols === 2 && col === 1) {
+            const startX = x + boxW + padding - 4;
+            const endX = x + boxW + 4;
+            const midY = y + boxH / 2;
+            ctx.moveTo(startX, midY);
+            ctx.lineTo(startX + (endX - startX) * ease, midY);
+          } else {
+            const startY = y - 28;
+            const endY = y - 4;
+            const midX = x + boxW / 2;
+            ctx.moveTo(midX, startY);
+            ctx.lineTo(midX, startY + (endY - startY) * ease);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // رسم البطاقة بتمدد ناعم
+        const curW = boxW * ease;
+        const curH = boxH * ease;
+        ctx.save();
+        ctx.fillStyle = index === 0 ? '#eff6ff' : '#ffffff';
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x + (boxW - curW), y, curW, curH, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // ظهور النص والرسم التوضيحي بعد اكتمال نصف الحركة
+        if (t >= 0.45) {
+          const textAlpha = Math.min((t - 0.45) / 0.55, 1);
+          ctx.save();
+          ctx.globalAlpha = textAlpha;
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = 'bold 15px Tahoma, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${index + 1}. ${step.title || ''}`, x + boxW - 14, y + 26, boxW - 28);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '13.5px Tahoma, sans-serif';
+          wrapText(ctx, step.boardText || '', x + boxW - 14, y + 52, boxW - 150, 19);
+
+          drawVisualDiagram(step.diagram || 'none', x, y, boxW, boxH, textAlpha);
+          ctx.restore();
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          resolve();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    });
   }
 
   function wrapText(context, text, x, y, maxWidth, lineHeight) {
@@ -311,11 +462,17 @@
 
   function speakText(text) {
     return new Promise((resolve) => {
-      if (!('speechSynthesis' in window)) return resolve();
+      if (!('speechSynthesis' in window) || !text) return resolve();
       window.speechSynthesis.cancel();
+
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ar-SA';
-      utterance.rate = 1.0;
+      const selectedName = document.getElementById('voiceSelect').value;
+      const chosenVoice = availableVoices.find(v => v.name === selectedName);
+      if (chosenVoice) utterance.voice = chosenVoice;
+
+      utterance.lang = chosenVoice?.lang || 'ar-SA';
+      utterance.rate = parseFloat(document.getElementById('rateSelect').value || '1.0');
+      utterance.pitch = 1.02;
       utterance.onend = resolve;
       utterance.onerror = resolve;
       window.speechSynthesis.speak(utterance);
@@ -326,11 +483,11 @@
     const inputKey = document.getElementById('apiKeyInput').value.trim();
     const savedKey = localStorage.getItem('gemini_study_key');
     const apiKey = inputKey || savedKey;
-    const model = (document.getElementById('modelInput').value.trim() || localStorage.getItem('gemini_study_model') || 'gemini-2.5-flash');
+    const model = document.getElementById('modelInput').value.trim() || localStorage.getItem('gemini_study_model') || 'gemini-3.5-flash-lite';
     const content = document.getElementById('lessonText').value.trim();
     const style = document.getElementById('explainStyle').value;
 
-    if (!apiKey) return alert('الرجاء لصق مفتاح Gemini API في الأعلى أولاً.');
+    if (!apiKey) return alert('الرجاء إدخال مفتاح Gemini API أولاً.');
     if (!content) return alert('الرجاء رفع ملف أو كتابة نص الدرس.');
 
     localStorage.setItem('gemini_study_key', apiKey);
@@ -341,16 +498,18 @@
     resizeCanvas();
     isPlaying = true;
     document.getElementById('startBtn').disabled = true;
-    setStatus(`🧠 جاري تحضير الشرح عبر النموذج ${model}...`);
+    setStatus(`🧠 جاري تحضير الشرح عبر ${model}...`);
 
-    const prompt = `أنت معلم ذكي تشرح على سبورة تفاعلية لطالب في المرحلة الثانوية بأسلوب (${style}).
-حوّل المحتوى الدراسي التالي إلى 4 خطوات مرتبة فقط.
-أرجع النتيجة بصيغة JSON حصراً بدون أي نص إضافي أو علامات markdown، بالشكل التالي:
+    const prompt = `أنت معلم ذكي تشرح على سبورة تفاعلية لطالب في أول ثانوي بأسلوب (${style}).
+حوّل المحتوى التالي إلى 4 خطوات مرتبة فقط.
+اختر لكل خطوة قيمة "diagram" واحدة من هذه الخيارات فقط: "triangle" أو "cycle" أو "compare" أو "none".
+أرجع النتيجة بصيغة JSON حصراً بدون أي نص إضافي أو markdown:
 [
   {
     "title": "عنوان قصير",
-    "boardText": "نقاط مختصرة جداً للسبورة (بحد أقصى 14 كلمة)",
-    "speech": "الشرح الصوتي الواضح بالعربية السهلة"
+    "boardText": "نقطة مختصرة أو قانون (بحد أقصى 12 كلمة)",
+    "diagram": "triangle",
+    "speech": "شرح صوتي واضح وبأسلوب ودود يشبه معلماً يشرح للطالب"
   }
 ]
 
@@ -369,24 +528,25 @@ ${content.slice(0, 8000)}`;
 
       const data = await response.json();
       if (!response.ok || data.error) {
-        const errMsg = data?.error?.message || `HTTP ${response.status}`;
-        throw new Error(errMsg);
+        throw new Error(data?.error?.message || `HTTP ${response.status}`);
       }
 
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
       const cleanedJson = rawText.replace(/```json|```/g, '').trim();
       const steps = JSON.parse(cleanedJson);
 
-      setStatus('🎨 جاري الشرح على السبورة...');
+      setStatus('🎨 جاري الرسم والشرح...');
       for (let i = 0; i < steps.length; i++) {
         if (!isPlaying) break;
         const step = steps[i];
-        drawStepOnBoard(step, i);
         document.getElementById('subtitleText').textContent = step.speech;
-        await speakText(step.speech);
+        await Promise.all([
+          animateStepOnBoard(step, i),
+          speakText(step.speech)
+        ]);
       }
 
-      if (isPlaying) setStatus('✅ اكتمل شرح الدرس!');
+      if (isPlaying) setStatus('✅ اكتمل الشرح!');
     } catch (err) {
       console.error(err);
       setStatus(`❌ خطأ: ${err.message}`);
