@@ -3,121 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مذاكرتي</title>
+  <title>مذاكرتي — بأسلوب Knowunity</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #f4f6fb;
-      color: #0f172a;
-      margin: 0;
-      padding: 20px;
+    :root {
+      --primary: #5b4cf5;
+      --primary-hover: #493ae0;
+      --primary-soft: #eef2ff;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --board-bg: #ffffff;
+      --tip-bg: #fffbeb;
+      --tip-text: #78350f;
     }
-    .box {
-      max-width: 900px;
-      margin: auto;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 20px;
+
+    body.dark {
+      --primary: #7c6ff7;
+      --primary-hover: #6a5ce6;
+      --primary-soft: #1e1b4b;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #273549;
+      --board-bg: #0f172a;
+      --tip-bg: #292111;
+      --tip-text: #fde68a;
     }
-    input, textarea, button {
-      width: 100%;
-      margin-top: 8px;
-      margin-bottom: 14px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      font-size: 15px;
+
+    * {
       box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
     }
-    button {
-      background: #4f46e5;
-      color: #fff;
-      border: none;
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background-color: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background-color: var(--primary);
+      color: #ffffff;
       font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .api-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .api-box input {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--card-alt);
+      color: var(--text);
+      width: 185px;
+      direction: ltr;
+    }
+
+    .model-input {
+      width: 165px;
+    }
+
+    .api-box button {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
     }
-    .card {
-      background: #eef2ff;
-      border-right: 4px solid #4f46e5;
-      padding: 15px;
-      border-radius: 10px;
-      margin-top: 12px;
-      line-height: 1.7;
+
+    .theme-btn {
+      background-color: var(--card-alt) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border) !important;
     }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h2>✨ صفحة المذاكرة — اختبار التشغيل</h2>
 
-    <label>مفتاح Gemini API:</label>
-    <input type="password" id="apiKey" placeholder="الصق المفتاح هنا" />
-
-    <label>اسم النموذج:</label>
-    <input type="text" id="model" value="gemini-3.5-flash-lite" />
-
-    <label>اكتب موضوع الدرس أو الصق نصه:</label>
-    <textarea id="lesson" rows="5" placeholder="مثال: اشرح لي الجهاز العصبي باختصار"></textarea>
-
-    <button type="button" onclick="runStudy()">اشرح الدرس الآن</button>
-
-    <div id="status" style="font-weight:bold;color:#4f46e5;"></div>
-    <div id="output"></div>
-  </div>
-
-  <script>
-    window.onload = function () {
-      var k = localStorage.getItem("gemini_study_key");
-      var m = localStorage.getItem("gemini_study_model");
-      if (k) document.getElementById("apiKey").value = k;
-      if (m) document.getElementById("model").value = m;
-    };
-
-    async function runStudy() {
-      var key = document.getElementById("apiKey").value.trim();
-      var model = document.getElementById("model").value.trim() || "gemini-3.5-flash-lite";
-      var lesson = document.getElementById("lesson").value.trim();
-      var status = document.getElementById("status");
-      var output = document.getElementById("output");
-
-      if (!key) return alert("اكتب مفتاح API أولاً");
-      if (!lesson) return alert("اكتب نص الدرس أولاً");
-
-      localStorage.setItem("gemini_study_key", key);
-      localStorage.setItem("gemini_study_model", model);
-
-      status.textContent = "جاري الشرح...";
-      output.innerHTML = "";
-
-      try {
-        var url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
-
-        var res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: "اشرح هذا الدرس لطالب في أول ثانوي بأسلوب منظم ونقاط واضحة ومثال بسيط:\n" + lesson
-              }]
-            }]
-          })
-        });
-
-        var data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
-        }
-
-        var text = data.candidates[0].content.parts[0].text;
-        output.innerHTML = '<div class="card">' + text.replace(/\n/g, "<br>") + "</div>";
-        status.textContent = "✅ تم الشرح بنجاح";
-      } catch (e) {
-        status.textContent = "❌ خطأ: " + e.message;
-      }
-    }
-  </script>
-</body>
-</html>
+    .layout {
