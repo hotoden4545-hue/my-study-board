@@ -46,7 +46,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      transition: background-color 0.25s, color 0.25s;
+      transition: background-color 0.2s, color 0.2s;
     }
 
     header {
@@ -279,7 +279,6 @@
       border-color: var(--primary);
     }
 
-    /* السبورة التفاعلية */
     .board-box {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -297,15 +296,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     canvas {
       display: block;
       width: 100%;
-      height: 230px;
+      height: 220px;
     }
 
-    /* بطاقة Knowunity */
     .flash-card {
       background-color: var(--card);
       border: 1px solid var(--border);
@@ -314,6 +314,14 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .card-tag {
@@ -448,28 +456,28 @@
 
     <div class="tabs-bar" id="tabsBar"></div>
 
-    <!-- السبورة التفاعلية -->
     <div class="board-box">
       <div class="board-label">
-        <span>🎨 السبورة التفاعلية (مخطط البطاقة الحالية)</span>
+        <span>🎨 مخطط السبورة المنظم (أسلوب Knowunity)</span>
         <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة قراءة البطاقة</button>
       </div>
       <canvas id="studyBoard"></canvas>
     </div>
 
-    <!-- بطاقة الشرح بأسلوب Knowunity -->
     <div id="cardContainer">
       <div class="flash-card">
-        <span class="card-tag">جاهز للمذاكرة</span>
-        <h2 class="card-title">بطاقات منظمة + سبورة تفاعلية + شرح صوتي</h2>
+        <div class="card-top-row">
+          <span class="card-tag">جاهز للمذاكرة</span>
+        </div>
+        <h2 class="card-title">بطاقات منظمة + مخطط سبورة + شرح صوتي</h2>
         <p class="card-summary">
-          ارفع ملف PDF أو TXT أو اكتب موضوع درسك في اللوحة الجانبية، ثم اضغط <strong>ابدأ الشرح بالصوت والسبورة</strong> لتظهر لك البطاقات مع رسم المخطط وقراءة صوتية تلقائية.
+          ارفع ملف PDF أو TXT أو اكتب موضوع درسك في اللوحة الجانبية، ثم اضغط <strong>ابدأ الشرح بالصوت والسبورة</strong> لتظهر لك البطاقات التعليمية مع رسم المخطط وقراءة صوتية.
         </p>
         <div class="bullets-box">
           <ul>
-            <li>تصميم بطاقات نظيف ومرتب بأسلوب Knowunity يسهل المراجعة السريعة.</li>
-            <li>سبورة بصرية ترسم ارتباط الأفكار لكل بطاقة مع قراءة صوتية متزامنة.</li>
-            <li>اختبار سريع في نهاية الدرس لقياس فهمك فوراً.</li>
+            <li>بطاقات مرتبة بأسلوب Knowunity مع إمكانية قلب البطاقة لاختبار التذكر النشط.</li>
+            <li>مخطط سبورة يربط الفكرة الأساسية بنقاطها الرئيسية بوضوح.</li>
+            <li>اختبار سريع في نهاية الدرس لتأكيد فهمك.</li>
           </ul>
         </div>
       </div>
@@ -487,7 +495,7 @@
     <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
 
     <label>2. نص الدرس أو الموضوع:</label>
-    <textarea id="lessonText" placeholder="مثال: اشرح لي نظرية فيثاغورس أو الجهاز العصبي..."></textarea>
+    <textarea id="lessonText" placeholder="مثال: اشرح لي خصائص الخلية أو قوانين نيوتن..."></textarea>
 
     <label>3. أسلوب المذاكرة:</label>
     <select id="studyMode">
@@ -524,6 +532,7 @@
   var cardsData = [];
   var quizData = null;
   var currentIndex = 0;
+  var isFlipped = false;
   var autoSequenceActive = false;
 
   var canvas = document.getElementById("studyBoard");
@@ -533,7 +542,7 @@
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(rect.width || 600, 320);
-    canvas.height = 230;
+    canvas.height = 220;
     if (cardsData.length) {
       drawCardDiagram(cardsData[currentIndex], currentIndex, 1);
     } else {
@@ -626,9 +635,9 @@
     var isDark = document.body.classList.contains("dark");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
-    ctx.font = "bold 15px Tahoma, sans-serif";
+    ctx.font = "bold 14px Tahoma, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("ستظهر هنا خريطة ومخطط كل بطاقة أثناء الشرح الصوتي", canvas.width / 2, canvas.height / 2);
+    ctx.fillText("مخطط الفكرة والنقاط الرئيسية سيظهر هنا أثناء الشرح", canvas.width / 2, canvas.height / 2);
   }
 
   function drawCardDiagram(card, idx, progress) {
@@ -638,7 +647,6 @@
     var h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // شبكة نقاط خفيفة للسبورة
     ctx.fillStyle = isDark ? "#1e293b" : "#e2e8f0";
     for (var gx = 20; gx < w; gx += 24) {
       for (var gy = 20; gy < h; gy += 24) {
@@ -648,12 +656,11 @@
 
     var centerX = w * 0.72;
     var centerY = h / 2;
-    var points = Array.isArray(card.keyPoints) && card.keyPoints.length ? card.keyPoints.slice(0, 3) : ["الفكرة الأساسية"];
+    var points = Array.isArray(card.keyPoints) && card.keyPoints.length ? card.keyPoints.slice(0, 3) : ["نقطة أساسية"];
 
-    // رسم الأسهم والفروع نحو اليسار
     points.forEach(function (pt, i) {
       var targetX = w * 0.28;
-      var targetY = 48 + i * 66;
+      var targetY = 46 + i * 64;
       var curX = centerX + (targetX - centerX) * progress;
       var curY = centerY + (targetY - centerY) * progress;
 
@@ -668,7 +675,7 @@
       if (progress > 0.45) {
         ctx.globalAlpha = Math.min((progress - 0.45) / 0.55, 1);
         var boxW = Math.min(250, w * 0.42);
-        var boxH = 44;
+        var boxH = 42;
         ctx.fillStyle = isDark ? "#1e293b" : "#eef2ff";
         ctx.strokeStyle = isDark ? "#4f46e5" : "#c7d2fe";
         ctx.lineWidth = 1.5;
@@ -685,10 +692,9 @@
       ctx.restore();
     });
 
-    // العقدة الرئيسية للبطاقة
     ctx.save();
     var hubW = Math.min(200, w * 0.32);
-    var hubH = 68;
+    var hubH = 66;
     ctx.fillStyle = isDark ? "#6d5dfc" : "#5b4cf5";
     ctx.beginPath();
     ctx.roundRect(centerX - hubW / 2, centerY - hubH / 2, hubW, hubH, 14);
@@ -729,6 +735,7 @@
     cardsData = [];
     quizData = null;
     currentIndex = 0;
+    isFlipped = false;
     document.getElementById("tabsBar").innerHTML = "";
     document.getElementById("quizContainer").innerHTML = "";
     document.getElementById("cardCounter").textContent = "0 / 0";
@@ -747,10 +754,16 @@
       btn.textContent = (idx + 1) + ". " + (c.title || "بطاقة");
       btn.onclick = function () {
         autoSequenceActive = false;
+        isFlipped = false;
         showCard(idx, true);
       };
       bar.appendChild(btn);
     });
+  }
+
+  function flipCurrentCard() {
+    isFlipped = !isFlipped;
+    showCard(currentIndex, false);
   }
 
   function showCard(index, shouldSpeak) {
@@ -772,13 +785,28 @@
       ? '<div class="tip-box">💡 <strong>تنبيه للمذاكرة:</strong> ' + escapeHtml(card.tip) + "</div>"
       : "";
 
+    var recallPrompt = card.recallQuestion || ("ما الفكرة الأهم في: " + (card.title || "هذا الجزء") + "؟");
+    var recallAnswer = card.recallAnswer || (card.summary || "");
+
+    var bodyContent = isFlipped
+      ? '<span class="card-tag">وجه التذكر النشط (إجابة)</span>' +
+        '<h2 class="card-title">' + escapeHtml(recallPrompt) + "</h2>" +
+        '<p class="card-summary"><strong>الإجابة:</strong> ' + escapeHtml(recallAnswer) + "</p>" +
+        bulletsHtml
+      : '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + "</span>" +
+        '<h2 class="card-title">' + escapeHtml(card.title || "") + "</h2>" +
+        '<p class="card-summary">' + escapeHtml(card.summary || "") + "</p>" +
+        bulletsHtml +
+        tipHtml;
+
     document.getElementById("cardContainer").innerHTML =
       '<div class="flash-card">' +
-      '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + "</span>" +
-      '<h2 class="card-title">' + escapeHtml(card.title || "") + "</h2>" +
-      '<p class="card-summary">' + escapeHtml(card.summary || "") + "</p>" +
-      bulletsHtml +
-      tipHtml +
+      '<div class="card-top-row">' +
+      '<button type="button" class="nav-btn" onclick="flipCurrentCard()">🔄 ' +
+      (isFlipped ? "العودة للشرح" : "اقلب البطاقة (سؤال تذكر)") +
+      "</button>" +
+      "</div>" +
+      bodyContent +
       "</div>";
 
     var speechText = card.speech || card.summary || "";
@@ -848,11 +876,13 @@
 
   function prevCard() {
     autoSequenceActive = false;
+    isFlipped = false;
     showCard(currentIndex - 1, true);
   }
 
   function nextCard() {
     autoSequenceActive = false;
+    isFlipped = false;
     showCard(currentIndex + 1, true);
   }
 
@@ -912,9 +942,10 @@
     } catch (e) {}
 
     stopAudio();
+    isFlipped = false;
     autoSequenceActive = true;
     document.getElementById("startBtn").disabled = true;
-    setStatus("🧠 جاري إعداد البطاقات والسبورة والشرح الصوتي...");
+    setStatus("🧠 جاري إعداد البطاقات ومخطط السبورة...");
 
     var prompt =
       "أنت معلم يشرح بأسلوب بطاقات المذاكرة المنظمة لطالب في أول ثانوي (" + mode + ").\n" +
@@ -929,7 +960,9 @@
       '      "summary": "شرح مختصر وواضح للفكرة",\n' +
       '      "keyPoints": ["نقطة مهمة 1", "نقطة مهمة 2", "نقطة مهمة 3"],\n' +
       '      "tip": "تنبيه أو قاعدة تسهل الحفظ والفهم",\n' +
-      '      "speech": "شرح صوتي واضح وكأن معلماً يشرح للطالب على السبورة"\n' +
+      '      "recallQuestion": "سؤال قصير لاختبار التذكر في هذه البطاقة",\n' +
+      '      "recallAnswer": "إجابة مختصرة وواضحة للسؤال",\n' +
+      '      "speech": "شرح صوتي واضح وكأن معلماً يشرح للطالب"\n' +
       '    }\n' +
       '  ],\n' +
       '  "quiz": {\n' +
@@ -985,13 +1018,14 @@
       document.getElementById("topicBadge").textContent = parsed.topic || "الدرس الحالي";
       renderQuiz(quizData);
 
-      setStatus("🔊 جاري الشرح الصوتي وعرض السبورة والبطاقات...");
+      setStatus("🔊 جاري الشرح وعرض البطاقات والمخطط...");
       for (var i = 0; i < cardsData.length; i++) {
         if (!autoSequenceActive) break;
+        isFlipped = false;
         await showCard(i, true);
       }
       if (autoSequenceActive) {
-        setStatus("✅ اكتمل الشرح! يمكنك التنقل بين البطاقات أو حل الاختبار.");
+        setStatus("✅ اكتمل الشرح! يمكنك قلب البطاقات أو حل الاختبار.");
       }
     } catch (err) {
       setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
