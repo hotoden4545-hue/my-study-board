@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سبورتي الذكية — أسلوب Knowunity</title>
+  <title>مذاكرتي — بأسلوب Knowunity</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --primary: #4f46e5;
+      --primary: #5b4cf5;
       --primary-soft: #eef2ff;
-      --accent: #0ea5e9;
-      --bg: #f1f5f9;
+      --secondary: #0ea5e9;
+      --success: #16a34a;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --bg: #f4f6fb;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #475569;
@@ -21,9 +24,9 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
     }
     header {
       background: var(--card);
@@ -35,7 +38,24 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
     .api-box {
       display: flex;
       gap: 8px;
@@ -46,459 +66,250 @@
       padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      width: 195px;
+      width: 190px;
       direction: ltr;
     }
     .model-input { width: 165px !important; }
     .api-box button {
       background: var(--primary);
-      color: white;
+      color: #fff;
       border: none;
       padding: 7px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
     }
-    .main-container {
+
+    .layout {
       display: grid;
       grid-template-columns: 1fr 350px;
-      gap: 16px;
-      padding: 16px;
+      gap: 18px;
+      padding: 18px;
       flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
     }
-    @media (max-width: 900px) {
-      .main-container { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
     }
-    .panel {
+
+    .panel, .study-stage {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel {
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      align-self: start;
     }
-    label { font-weight: bold; font-size: 0.88rem; color: var(--muted); }
+    label {
+      font-weight: bold;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
     input[type="file"], textarea, select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 0.9rem;
       background: #f8fafc;
+      color: var(--text);
     }
     textarea { resize: vertical; min-height: 115px; }
+
     .btn {
       background: var(--primary);
-      color: white;
+      color: #fff;
       border: none;
       padding: 11px 14px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: bold;
       cursor: pointer;
       font-size: 0.95rem;
     }
-    .btn:hover { background: #4338ca; }
+    .btn:hover { background: #493ae0; }
     .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-secondary {
-      background: #e2e8f0;
+    .btn-ghost {
+      background: #f1f5f9;
       color: var(--text);
-    }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .board-wrapper {
-      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-      min-height: 500px;
     }
-    .board-top-bar {
-      padding: 10px 16px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .step-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: #e2e8f0;
-      color: var(--muted);
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-    }
-    canvas {
-      width: 100%;
-      flex: 1;
-      background: #ffffff;
-    }
-    .subtitle-bar {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 14px 18px;
-      min-height: 64px;
-      font-size: 1rem;
-      line-height: 1.6;
-    }
+    .btn-ghost:hover { background: #e2e8f0; }
     .controls-row {
       display: flex;
       gap: 8px;
+    }
+    .controls-row .btn-ghost { flex: 1; }
+    .status {
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: bold;
+      word-break: break-word;
+      padding-top: 4px;
+    }
+
+    .study-stage {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 520px;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .topic-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .nav-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .nav-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .nav-btn:hover { background: #f8fafc; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .status { font-size: 0.84rem; color: var(--primary); font-weight: bold; word-break: break-word; }
-  </style>
-</head>
-<body>
-
-<header>
-  <h1>✨ سبورة المذاكرة التفاعلية</h1>
-  <div class="api-box">
-    <input type="password" id="apiKeyInput" placeholder="مفتاح Gemini API" />
-    <input type="text" id="modelInput" class="model-input" placeholder="النموذج" />
-    <button onclick="saveSettings()">حفظ</button>
-  </div>
-</header>
-
-<div class="main-container">
-  <div class="board-wrapper">
-    <div class="board-top-bar">
-      <span id="lessonTitleBadge" style="font-weight:bold;color:#0f172a;">خريطة الدرس البصرية</span>
-      <div class="step-pills" id="stepPills"></div>
-    </div>
-    <canvas id="whiteboard"></canvas>
-    <div class="subtitle-bar">
-      <span id="subtitleText">ارفع ملف الدرس أو اكتب موضوعك ثم اضغط "ابدأ الشرح" لعرض الخريطة التفاعلية...</span>
-    </div>
-  </div>
-
-  <div class="panel">
-    <label>1. ملف الدرس (PDF أو TXT):</label>
-    <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
-
-    <label>2. نص الدرس أو الموضوع:</label>
-    <textarea id="lessonText" placeholder="مثال: اشرح لي نظرية فيثاغورس مع مثال..."></textarea>
-
-    <label>3. أسلوب الشرح:</label>
-    <select id="explainStyle">
-      <option value="خريطة مفاهيم مبسطة مع أمثلة">خريطة مفاهيم + أمثلة</option>
-      <option value="مقارنة واضحة بين الأفكار">مقارنة واضحة</option>
-      <option value="ملخص سريع للاختبار">ملخص سريع للاختبار</option>
-    </select>
-
-    <button class="btn" id="startBtn" onclick="startLesson()">▶️ ابدأ الشرح</button>
-    <div class="controls-row">
-      <button class="btn btn-secondary" onclick="stopSpeech()">⏹️ إيقاف</button>
-      <button class="btn btn-secondary" onclick="clearBoard()">🧹 مسح</button>
-    </div>
-    <div class="status" id="statusMsg">جاهز للبدء.</div>
-  </div>
-</div>
-
-<script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-  const canvas = document.getElementById('whiteboard');
-  const ctx = canvas.getContext('2d');
-  let isPlaying = false;
-  let currentSteps = [];
-  let activeStepIndex = 0;
-
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width, 340);
-    canvas.height = Math.max(rect.height, 380);
-    if (currentSteps.length) renderMindMap(currentSteps, activeStepIndex, 1);
-  }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
-
-  window.onload = () => {
-    const savedKey = localStorage.getItem('gemini_study_key');
-    const savedModel = localStorage.getItem('gemini_study_model');
-    if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-    document.getElementById('modelInput').value = savedModel || 'gemini-3.5-flash-lite';
-  };
-
-  function saveSettings() {
-    const key = document.getElementById('apiKeyInput').value.trim();
-    const model = document.getElementById('modelInput').value.trim() || 'gemini-3.5-flash-lite';
-    if (!key) return alert('الرجاء إدخال مفتاح API أولاً.');
-    localStorage.setItem('gemini_study_key', key);
-    localStorage.setItem('gemini_study_model', model);
-    setStatus(`✅ تم الحفظ (${model}).`);
-  }
-
-  function setStatus(msg) {
-    document.getElementById('statusMsg').textContent = msg;
-  }
-
-  function cleanArabicSpacing(text) {
-    return text
-      .replace(/([\u0600-\u06FF])\s+(?=[\u0600-\u06FF])/g, '$1')
-      .replace(/[ \t]+/g, ' ')
-      .trim();
-  }
-
-  async function handleFileUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    setStatus('⏳ جاري قراءة الملف...');
-    try {
-      if (file.type === 'application/pdf') {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
-        const maxPages = Math.min(pdf.numPages, 15);
-        for (let i = 1; i <= maxPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          fullText += cleanArabicSpacing(content.items.map(item => item.str).join(' ')) + '\n';
-        }
-        document.getElementById('lessonText').value = fullText.trim();
-        setStatus(`✅ تم استخراج ${maxPages} صفحات.`);
-      } else {
-        const text = await file.text();
-        document.getElementById('lessonText').value = cleanArabicSpacing(text);
-        setStatus('✅ تم تحميل الملف.');
-      }
-    } catch (err) {
-      setStatus('❌ تعذر قراءة الملف. جرّب لصق النص.');
+    .tab-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
     }
-  }
-
-  function clearBoard() {
-    currentSteps = [];
-    document.getElementById('stepPills').innerHTML = '';
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    document.getElementById('subtitleText').textContent = 'تم مسح السبورة.';
-  }
-
-  function stopSpeech() {
-    isPlaying = false;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setStatus('⏹️ تم الإيقاف.');
-  }
-
-  function buildPills(steps) {
-    const pillsEl = document.getElementById('stepPills');
-    pillsEl.innerHTML = '';
-    steps.forEach((s, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'pill' + (idx === 0 ? ' active' : '');
-      btn.textContent = `${idx + 1}. ${s.title}`;
-      btn.onclick = () => selectStep(idx);
-      pillsEl.appendChild(btn);
-    });
-  }
-
-  function updateActivePill(idx) {
-    document.querySelectorAll('.pill').forEach((p, i) => {
-      p.classList.toggle('active', i === idx);
-    });
-  }
-
-  function selectStep(idx) {
-    if (!currentSteps[idx]) return;
-    activeStepIndex = idx;
-    updateActivePill(idx);
-    document.getElementById('subtitleText').textContent = currentSteps[idx].speech || '';
-    animateMindMap(currentSteps, idx);
-    speakText(currentSteps[idx].speech || '');
-  }
-
-  // رسم خريطة مفاهيم مركزية بأسلوب منظم مع إبراز النقطة النشطة
-  function renderMindMap(steps, highlightIdx, progress) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const w = canvas.width;
-    const h = canvas.height;
-    const centerX = w / 2;
-    const centerY = h / 2;
-
-    const mainTitle = document.getElementById('lessonTitleBadge').textContent || 'الدرس';
-    const radiusX = Math.min(w * 0.31, 250);
-    const radiusY = Math.min(h * 0.30, 145);
-
-    // رسم الفروع من العقدة المركزية إلى النقاط
-    steps.forEach((step, i) => {
-      const angle = (Math.PI * 2 * i) / steps.length - Math.PI / 2;
-      const nodeX = centerX + Math.cos(angle) * radiusX;
-      const nodeY = centerY + Math.sin(angle) * radiusY;
-      const isActive = i === highlightIdx;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(centerX, centerY);
-      ctx.lineTo(
-        centerX + (nodeX - centerX) * progress,
-        centerY + (nodeY - centerY) * progress
-      );
-      ctx.strokeStyle = isActive ? '#4f46e5' : '#cbd5e1';
-      ctx.lineWidth = isActive ? 3 : 1.8;
-      ctx.stroke();
-
-      // بطاقة النقطة الفرعية
-      const boxW = Math.min(185, w * 0.28);
-      const boxH = 74;
-      ctx.globalAlpha = Math.min(progress * 1.2, 1);
-      ctx.fillStyle = isActive ? '#eef2ff' : '#f8fafc';
-      ctx.strokeStyle = isActive ? '#4f46e5' : '#cbd5e1';
-      ctx.lineWidth = isActive ? 2.5 : 1.5;
-      ctx.beginPath();
-      ctx.roundRect(nodeX - boxW / 2, nodeY - boxH / 2, boxW, boxH, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isActive ? '#312e81' : '#0f172a';
-      ctx.font = 'bold 13px Tahoma';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${i + 1}. ${step.title}`, nodeX, nodeY - 10, boxW - 14);
-
-      ctx.fillStyle = '#475569';
-      ctx.font = '11.5px Tahoma';
-      ctx.fillText(step.keyPoint || '', nodeX, nodeY + 14, boxW - 16);
-      ctx.restore();
-    });
-
-    // العقدة المركزية الرئيسية
-    ctx.save();
-    const hubW = Math.min(190, w * 0.3);
-    const hubH = 76;
-    ctx.fillStyle = '#4f46e5';
-    ctx.beginPath();
-    ctx.roundRect(centerX - hubW / 2, centerY - hubH / 2, hubW, hubH, 16);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 14px Tahoma';
-    ctx.textAlign = 'center';
-    ctx.fillText(mainTitle, centerX, centerY + 5, hubW - 16);
-    ctx.restore();
-  }
-
-  function animateMindMap(steps, highlightIdx) {
-    return new Promise((resolve) => {
-      const start = performance.now();
-      const duration = 450;
-      function frame(now) {
-        const t = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - t, 3);
-        renderMindMap(steps, highlightIdx, ease);
-        if (t < 1) requestAnimationFrame(frame);
-        else resolve();
-      }
-      requestAnimationFrame(frame);
-    });
-  }
-
-  function speakText(text) {
-    return new Promise((resolve) => {
-      if (!('speechSynthesis' in window) || !text) return resolve();
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ar-SA';
-      u.rate = 1.0;
-      u.onend = resolve;
-      u.onerror = resolve;
-      window.speechSynthesis.speak(u);
-    });
-  }
-
-  async function startLesson() {
-    const apiKey = document.getElementById('apiKeyInput').value.trim() || localStorage.getItem('gemini_study_key');
-    const model = document.getElementById('modelInput').value.trim() || localStorage.getItem('gemini_study_model') || 'gemini-3.5-flash-lite';
-    const content = document.getElementById('lessonText').value.trim();
-    const style = document.getElementById('explainStyle').value;
-
-    if (!apiKey) return alert('الرجاء إدخال مفتاح Gemini API أولاً.');
-    if (!content) return alert('الرجاء إدخال نص الدرس أو رفع ملف.');
-
-    localStorage.setItem('gemini_study_key', apiKey);
-    localStorage.setItem('gemini_study_model', model);
-
-    stopSpeech();
-    resizeCanvas();
-    isPlaying = true;
-    document.getElementById('startBtn').disabled = true;
-    setStatus('🧠 جاري بناء خريطة الشرح...');
-
-    const prompt = `أنت معلم يشرح بأسلوب منظم يشبه بطاقات وخرائط المذاكرة الحديثة لطالب في أول ثانوي (${style}).
-لخّص المحتوى التالي في 4 نقاط رئيسية فقط.
-أرجع JSON حصراً بالشكل التالي:
-{
-  "topic": "عنوان مختصر للدرس (3 كلمات كحد أقصى)",
-  "steps": [
-    {
-      "title": "عنوان النقطة (كلمتين إلى 3)",
-      "keyPoint": "فكرة قصيرة جداً (حتى 8 كلمات)",
-      "speech": "شرح واضح ومباشر لهذه النقطة"
+    .tab-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
-  ]
-}
 
-المحتوى:
-${content.slice(0, 8000)}`;
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-
-      const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(raw);
-      const steps = Array.isArray(parsed.steps) ? parsed.steps : [];
-      if (!steps.length) throw new Error('لم يتم استخراج نقاط الدرس.');
-
-      document.getElementById('lessonTitleBadge').textContent = parsed.topic || 'خريطة الدرس';
-      currentSteps = steps;
-      buildPills(steps);
-
-      setStatus('✨ جاري عرض الخريطة والشرح...');
-      for (let i = 0; i < steps.length; i++) {
-        if (!isPlaying) break;
-        activeStepIndex = i;
-        updateActivePill(i);
-        document.getElementById('subtitleText').textContent = steps[i].speech;
-        await Promise.all([
-          animateMindMap(steps, i),
-          speakText(steps[i].speech)
-        ]);
-      }
-
-      if (isPlaying) setStatus('✅ اكتمل العرض! يمكنك الضغط على أي نقطة للمراجعة.');
-    } catch (err) {
-      setStatus(`❌ خطأ: ${err.message}`);
-    } finally {
-      document.getElementById('startBtn').disabled = false;
-      isPlaying = false;
+    .flash-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.3s ease;
     }
-  }
-</script>
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-tag {
+      display: inline-block;
+      width: fit-content;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+    .card-summary {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #1e293b;
+    }
+    .bullets-box {
+      background: #f8fafc;
+      border-right: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .bullets-box ul {
+      margin: 0;
+      padding-right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      line-height: 1.6;
+    }
+    .tip-box {
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      border-right: 4px solid var(--warning-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #78350f;
+    }
 
-</body>
-</html>
+    .quiz-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 650px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      text-align: right;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: bold; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .narration-bar {
+      margin-top: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem
