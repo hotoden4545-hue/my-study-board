@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مذاكرتي — بأسلوب Knowunity</title>
+  <title>مذاكرتي — تحدي Knowunity</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --primary: #5b4cf5;
       --primary-hover: #493ae0;
       --primary-soft: #eef2ff;
+      --accent: #06b6d4;
+      --success: #16a34a;
+      --danger: #dc2626;
       --bg: #f4f6fb;
       --card: #ffffff;
       --card-alt: #f8fafc;
@@ -25,6 +28,9 @@
       --primary: #7c6ff7;
       --primary-hover: #6a5ce6;
       --primary-soft: #1e1b4b;
+      --accent: #22d3ee;
+      --success: #22c55e;
+      --danger: #f87171;
       --bg: #0b1120;
       --card: #111827;
       --card-alt: #1e293b;
@@ -67,7 +73,7 @@
     }
 
     .brand-badge {
-      background-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #ffffff;
       font-weight: bold;
       padding: 6px 12px;
@@ -119,7 +125,7 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 345px;
+      grid-template-columns: 1fr 340px;
       gap: 18px;
       padding: 18px;
       max-width: 1440px;
@@ -155,6 +161,7 @@
     }
 
     input[type="file"],
+    input[type="text"].topic-input,
     textarea,
     select {
       width: 100%;
@@ -166,9 +173,13 @@
       color: var(--text);
     }
 
+    .hidden-box {
+      display: none;
+    }
+
     textarea {
       resize: vertical;
-      min-height: 110px;
+      min-height: 95px;
     }
 
     .btn {
@@ -240,6 +251,22 @@
       font-size: 0.9rem;
     }
 
+    .game-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stat-badge {
+      background-color: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
     .nav-btns {
       display: flex;
       gap: 8px;
@@ -303,7 +330,7 @@
     canvas {
       display: block;
       width: 100%;
-      height: 220px;
+      height: 205px;
     }
 
     .flash-card {
@@ -337,7 +364,7 @@
 
     .card-title {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
     }
 
     .card-summary {
@@ -372,14 +399,30 @@
       color: var(--tip-text);
     }
 
-    .quiz-card {
+    /* منطقة الأسئلة بأسلوب لعبة */
+    .game-quiz-card {
       background-color: var(--card-alt);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
     }
 
     .quiz-options {
@@ -396,25 +439,32 @@
 
     .opt-btn {
       text-align: right;
-      padding: 10px 13px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background-color: var(--card);
       color: var(--text);
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
     }
 
     .opt-btn.correct {
-      background-color: #166534;
-      border-color: #16a34a;
+      background-color: var(--success);
+      border-color: var(--success);
       color: #ffffff;
-      font-weight: bold;
     }
 
     .opt-btn.wrong {
-      background-color: #991b1b;
-      border-color: #dc2626;
+      background-color: var(--danger);
+      border-color: var(--danger);
       color: #ffffff;
     }
 
@@ -425,6 +475,11 @@
       padding: 12px 16px;
       font-size: 0.94rem;
       line-height: 1.6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -432,8 +487,8 @@
 
 <header>
   <div class="brand">
-    <span class="brand-badge">Knowunity Style</span>
-    <h1>سبورتي وبطاقات المذاكرة الذكية</h1>
+    <span class="brand-badge">Knowunity Game</span>
+    <h1>سبورتي وتحدي المذاكرة</h1>
   </div>
   <div class="api-box">
     <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button>
@@ -447,6 +502,10 @@
   <section class="study-stage">
     <div class="stage-header">
       <span class="topic-pill" id="topicBadge">اختر درساً للبدء</span>
+      <div class="game-stats">
+        <span class="stat-badge" id="xpBadge">⚡ النقاط: 0</span>
+        <span class="stat-badge" id="streakBadge">🔥 السلسلة: 0</span>
+      </div>
       <div class="nav-btns">
         <button type="button" class="nav-btn" onclick="prevCard()">→ السابق</button>
         <span id="cardCounter" style="font-size:0.85rem;font-weight:bold;">0 / 0</span>
@@ -458,8 +517,8 @@
 
     <div class="board-box">
       <div class="board-label">
-        <span>🎨 مخطط السبورة المنظم (أسلوب Knowunity)</span>
-        <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة قراءة البطاقة</button>
+        <span>🎨 مخطط السبورة المنظم</span>
+        <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة الاستماع</button>
       </div>
       <canvas id="studyBoard"></canvas>
     </div>
@@ -467,17 +526,17 @@
     <div id="cardContainer">
       <div class="flash-card">
         <div class="card-top-row">
-          <span class="card-tag">جاهز للمذاكرة</span>
+          <span class="card-tag">جاهز للتحدي</span>
         </div>
-        <h2 class="card-title">بطاقات منظمة + مخطط سبورة + شرح صوتي</h2>
+        <h2 class="card-title">بطاقات ذكية + صوت بشري طبيعي + أسئلة لعبة</h2>
         <p class="card-summary">
-          ارفع ملف PDF أو TXT أو اكتب موضوع درسك في اللوحة الجانبية، ثم اضغط <strong>ابدأ الشرح بالصوت والسبورة</strong> لتظهر لك البطاقات التعليمية مع رسم المخطط وقراءة صوتية.
+          ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط بدون الحاجة لعرض نص طويل، ثم ابدأ الشرح واستعد لتحدي الأسئلة التفاعلي.
         </p>
         <div class="bullets-box">
           <ul>
-            <li>بطاقات مرتبة بأسلوب Knowunity مع إمكانية قلب البطاقة لاختبار التذكر النشط.</li>
-            <li>مخطط سبورة يربط الفكرة الأساسية بنقاطها الرئيسية بوضوح.</li>
-            <li>اختبار سريع في نهاية الدرس لتأكيد فهمك.</li>
+            <li>واجهة مرتبة تخفي النصوص المزعجة وتعرض الخلاصة والمخطط فقط.</li>
+            <li>صوت قراءة أقرب للطبيعي عبر Gemini TTS مع إمكانية الإيقاف وإعادة التشغيل.</li>
+            <li>أسئلة بأسلوب لعبة تجمع فيها النقاط وتبني سلسلة إجابات صحيحة.</li>
           </ul>
         </div>
       </div>
@@ -485,8 +544,9 @@
 
     <div id="quizContainer"></div>
 
-    <div class="narration-bar" id="narrationText">
-      🔊 هنا يظهر نص الشرح الصوتي المتزامن مع البطاقة والسبورة...
+    <div class="narration-bar">
+      <span id="narrationText">🔊 نص الشرح الصوتي سيظهر هنا...</span>
+      <audio id="aiAudioPlayer" controls style="height:32px;max-width:260px;display:none;"></audio>
     </div>
   </section>
 
@@ -494,25 +554,29 @@
     <label>1. ملف الدرس (PDF أو TXT):</label>
     <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
 
-    <label>2. نص الدرس أو الموضوع:</label>
-    <textarea id="lessonText" placeholder="مثال: اشرح لي خصائص الخلية أو قوانين نيوتن..."></textarea>
+    <label>2. عنوان / موضوع الدرس (بدون عرض نص طويل):</label>
+    <input type="text" class="topic-input" id="topicInput" placeholder="مثال: نظرية فيثاغورس أو الخلية..." />
 
-    <label>3. أسلوب المذاكرة:</label>
+    <button type="button" class="btn-ghost nav-btn" style="width:100%;" onclick="toggleTextBox()">📄 إظهار / إخفاء نص الدرس</button>
+    <div id="textDrawer" class="hidden-box">
+      <textarea id="lessonText" placeholder="اختياري: الصق نص الدرس هنا إذا لم ترفع ملفاً..."></textarea>
+    </div>
+
+    <label>3. نمط المذاكرة:</label>
     <select id="studyMode">
       <option value="بطاقات شرح مبسطة مع أمثلة">بطاقات شرح + أمثلة</option>
       <option value="ملخص مركز للاختبار مع نقاط مهمة">ملخص مركز للاختبار</option>
-      <option value="شرح مفصل خطوة بخطوة">شرح مفصل خطوة بخطوة</option>
+      <option value="تحدي سريع وأسئلة ذكية">تحدي سريع وأسئلة ذكية</option>
     </select>
 
-    <label>4. الصوت والسرعة:</label>
-    <select id="voiceRate">
-      <option value="0.9">صوت هادئ (0.9x)</option>
-      <option value="1.0" selected>صوت طبيعي (1.0x)</option>
-      <option value="1.15">صوت سريع (1.15x)</option>
-      <option value="off">كتم الصوت</option>
+    <label>4. نوع الصوت:</label>
+    <select id="voiceEngine">
+      <option value="gemini-tts" selected>صوت طبيعي (Gemini TTS)</option>
+      <option value="browser-tts">صوت المتصفح (احتياطي)</option>
+      <option value="off">بدون صوت</option>
     </select>
 
-    <button type="button" class="btn" id="startBtn" onclick="startStudy()">▶️ ابدأ الشرح بالصوت والسبورة</button>
+    <button type="button" class="btn" id="startBtn" onclick="startStudy()">▶️ ابدأ الشرح والتحدي</button>
     <div class="controls-row">
       <button type="button" class="btn btn-ghost" onclick="stopAudio()">⏹️ إيقاف الصوت</button>
       <button type="button" class="btn btn-ghost" onclick="resetStage()">🧹 تفريغ</button>
@@ -530,10 +594,15 @@
   } catch (e) {}
 
   var cardsData = [];
-  var quizData = null;
+  var gameQuestions = [];
   var currentIndex = 0;
   var isFlipped = false;
   var autoSequenceActive = false;
+
+  var qIndex = 0;
+  var xpScore = 0;
+  var streakCount = 0;
+  var currentAudioUrl = null;
 
   var canvas = document.getElementById("studyBoard");
   var ctx = canvas ? canvas.getContext("2d") : null;
@@ -542,7 +611,7 @@
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(rect.width || 600, 320);
-    canvas.height = 220;
+    canvas.height = 205;
     if (cardsData.length) {
       drawCardDiagram(cardsData[currentIndex], currentIndex, 1);
     } else {
@@ -576,6 +645,11 @@
     resizeBoard();
   }
 
+  function toggleTextBox() {
+    var drawer = document.getElementById("textDrawer");
+    if (drawer) drawer.classList.toggle("hidden-box");
+  }
+
   function saveSettings() {
     var key = document.getElementById("apiKeyInput").value.trim();
     var model = document.getElementById("modelInput").value.trim() || "gemini-3.5-flash-lite";
@@ -605,8 +679,11 @@
   async function handleFileUpload(event) {
     var file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
-    setStatus("⏳ جاري استخراج النص من الملف...");
+    setStatus("⏳ جاري قراءة الملف...");
     try {
+      if (!document.getElementById("topicInput").value.trim()) {
+        document.getElementById("topicInput").value = file.name.replace(/\.(pdf|txt)$/i, "");
+      }
       if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
         var buffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -619,14 +696,14 @@
           fullText += cleanArabicSpacing(pageStr) + "\n";
         }
         document.getElementById("lessonText").value = fullText.trim();
-        setStatus("✅ تم استخراج " + pages + " صفحات.");
+        setStatus("✅ تم تجهيز الملف (" + pages + " صفحات) بدون عرض نصه.");
       } else {
         var txt = await file.text();
         document.getElementById("lessonText").value = cleanArabicSpacing(txt);
-        setStatus("✅ تم تحميل الملف.");
+        setStatus("✅ تم تجهيز الملف النصي.");
       }
     } catch (e) {
-      setStatus("❌ تعذر قراءة الملف. جرّب نسخ النص.");
+      setStatus("❌ تعذر قراءة الملف. جرّب كتابة عنوان الدرس.");
     }
   }
 
@@ -660,7 +737,7 @@
 
     points.forEach(function (pt, i) {
       var targetX = w * 0.28;
-      var targetY = 46 + i * 64;
+      var targetY = 42 + i * 60;
       var curX = centerX + (targetX - centerX) * progress;
       var curY = centerY + (targetY - centerY) * progress;
 
@@ -675,7 +752,7 @@
       if (progress > 0.45) {
         ctx.globalAlpha = Math.min((progress - 0.45) / 0.55, 1);
         var boxW = Math.min(250, w * 0.42);
-        var boxH = 42;
+        var boxH = 40;
         ctx.fillStyle = isDark ? "#1e293b" : "#eef2ff";
         ctx.strokeStyle = isDark ? "#4f46e5" : "#c7d2fe";
         ctx.lineWidth = 1.5;
@@ -685,7 +762,7 @@
         ctx.stroke();
 
         ctx.fillStyle = isDark ? "#f1f5f9" : "#1e1b4b";
-        ctx.font = "12.5px Tahoma, sans-serif";
+        ctx.font = "12px Tahoma, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(String(pt).slice(0, 38), targetX, targetY + 4, boxW - 16);
       }
@@ -694,14 +771,14 @@
 
     ctx.save();
     var hubW = Math.min(200, w * 0.32);
-    var hubH = 66;
+    var hubH = 64;
     ctx.fillStyle = isDark ? "#6d5dfc" : "#5b4cf5";
     ctx.beginPath();
     ctx.roundRect(centerX - hubW / 2, centerY - hubH / 2, hubW, hubH, 14);
     ctx.fill();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13.5px Tahoma, sans-serif";
+    ctx.font = "bold 13px Tahoma, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText((idx + 1) + ". " + String(card.title || "").slice(0, 24), centerX, centerY + 5, hubW - 18);
     ctx.restore();
@@ -710,7 +787,7 @@
   function animateDiagram(card, idx) {
     return new Promise(function (resolve) {
       var start = performance.now();
-      var duration = 450;
+      var duration = 420;
       function step(now) {
         var t = Math.min((now - start) / duration, 1);
         var ease = 1 - Math.pow(1 - t, 3);
@@ -725,6 +802,11 @@
   function stopAudio() {
     autoSequenceActive = false;
     try {
+      var player = document.getElementById("aiAudioPlayer");
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     } catch (e) {}
     setStatus("⏹️ تم إيقاف الصوت.");
@@ -733,15 +815,24 @@
   function resetStage() {
     stopAudio();
     cardsData = [];
-    quizData = null;
+    gameQuestions = [];
     currentIndex = 0;
     isFlipped = false;
+    qIndex = 0;
+    xpScore = 0;
+    streakCount = 0;
+    updateGameBadges();
     document.getElementById("tabsBar").innerHTML = "";
     document.getElementById("quizContainer").innerHTML = "";
     document.getElementById("cardCounter").textContent = "0 / 0";
     document.getElementById("topicBadge").textContent = "اختر درساً للبدء";
     document.getElementById("narrationText").textContent = "تم تفريغ الشاشة.";
     drawWelcomeBoard();
+  }
+
+  function updateGameBadges() {
+    document.getElementById("xpBadge").textContent = "⚡ النقاط: " + xpScore;
+    document.getElementById("streakBadge").textContent = "🔥 السلسلة: " + streakCount;
   }
 
   function renderTabs() {
@@ -789,7 +880,7 @@
     var recallAnswer = card.recallAnswer || (card.summary || "");
 
     var bodyContent = isFlipped
-      ? '<span class="card-tag">وجه التذكر النشط (إجابة)</span>' +
+      ? '<span class="card-tag">وجه التذكر النشط</span>' +
         '<h2 class="card-title">' + escapeHtml(recallPrompt) + "</h2>" +
         '<p class="card-summary"><strong>الإجابة:</strong> ' + escapeHtml(recallAnswer) + "</p>" +
         bulletsHtml
@@ -813,10 +904,10 @@
     document.getElementById("narrationText").textContent = "🔊 " + speechText;
 
     var animPromise = animateDiagram(card, currentIndex);
-    var rateVal = document.getElementById("voiceRate").value;
+    var engine = document.getElementById("voiceEngine").value;
 
-    if (shouldSpeak && rateVal !== "off") {
-      return Promise.all([animPromise, speakText(speechText, parseFloat(rateVal))]);
+    if (shouldSpeak && engine !== "off") {
+      return Promise.all([animPromise, playNaturalVoice(speechText, engine)]);
     }
     return animPromise;
   }
@@ -824,79 +915,98 @@
   function replayCurrentVoice() {
     if (!cardsData.length) return;
     var card = cardsData[currentIndex];
-    var rateVal = document.getElementById("voiceRate").value;
-    speakText(card.speech || card.summary || "", rateVal === "off" ? 1.0 : parseFloat(rateVal));
+    var engine = document.getElementById("voiceEngine").value;
+    playNaturalVoice(card.speech || card.summary || "", engine === "off" ? "browser-tts" : engine);
   }
 
-  function renderQuiz(quiz) {
-    var container = document.getElementById("quizContainer");
-    if (!quiz || !quiz.question || !Array.isArray(quiz.options) || !quiz.options.length) {
-      container.innerHTML = "";
-      return;
+  // صوت أقرب للطبيعي عبر Gemini TTS مع رجوع تلقائي لصوت المتصفح عند الحاجة
+  async function playNaturalVoice(text, engine) {
+    if (!text || engine === "off") return Promise.resolve();
+
+    var apiKey = "";
+    try {
+      apiKey = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem("gemini_study_key") || "";
+    } catch (e) {}
+
+    if (engine === "gemini-tts" && apiKey) {
+      try {
+        var ttsUrl =
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" +
+          encodeURIComponent(apiKey);
+
+        var res = await fetch(ttsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "اقرأ هذا الشرح التعليمي بوضوح وهدوء بأسلوب معلم ودود:\n" + text }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: "Aoede" }
+                }
+              }
+            }
+          })
+        });
+
+        var data = await res.json();
+        var inlineData =
+          data &&
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].inlineData;
+
+        if (inlineData && inlineData.data) {
+          return await playBase64Audio(inlineData.data, inlineData.mimeType || "audio/wav");
+        }
+      } catch (e) {
+        // نستخدم صوت المتصفح كبديل فوري إذا تعذر توليد الصوت عبر TTS
+      }
     }
 
-    var optionsHtml = quiz.options.map(function (opt, idx) {
-      return (
-        '<button type="button" class="opt-btn" onclick="checkAnswer(' +
-        idx +
-        ", " +
-        Number(quiz.answerIndex || 0) +
-        ', this)">' +
-        escapeHtml(opt) +
-        "</button>"
-      );
-    }).join("");
-
-    container.innerHTML =
-      '<div class="quiz-card">' +
-      "<strong>📝 اختبار سريع للفهم:</strong>" +
-      "<div>" + escapeHtml(quiz.question) + "</div>" +
-      '<div class="quiz-options">' + optionsHtml + "</div>" +
-      '<div id="quizFeedback" style="font-size:0.9rem;font-weight:bold;"></div>' +
-      "</div>";
+    return speakBrowserFallback(text);
   }
 
-  function checkAnswer(chosen, correct, btnEl) {
-    var allBtns = document.querySelectorAll(".opt-btn");
-    allBtns.forEach(function (b) { b.disabled = true; });
-    var feedback = document.getElementById("quizFeedback");
-    var exp = (quizData && quizData.explanation) ? " " + escapeHtml(quizData.explanation) : "";
-
-    if (chosen === correct) {
-      btnEl.classList.add("correct");
-      feedback.style.color = "#16a34a";
-      feedback.innerHTML = "✅ أحسنت! إجابة صحيحة." + exp;
-    } else {
-      btnEl.classList.add("wrong");
-      if (allBtns[correct]) allBtns[correct].classList.add("correct");
-      feedback.style.color = "#dc2626";
-      feedback.innerHTML = "❌ ليست هذه. الإجابة الصحيحة موضحة باللون الأخضر." + exp;
-    }
-  }
-
-  function prevCard() {
-    autoSequenceActive = false;
-    isFlipped = false;
-    showCard(currentIndex - 1, true);
-  }
-
-  function nextCard() {
-    autoSequenceActive = false;
-    isFlipped = false;
-    showCard(currentIndex + 1, true);
-  }
-
-  function speakText(text, rate) {
+  function playBase64Audio(base64Str, mimeType) {
     return new Promise(function (resolve) {
       try {
-        if (!("speechSynthesis" in window) || !text) {
+        var binary = atob(base64Str);
+        var len = binary.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var blob = new Blob([bytes], { type: mimeType });
+        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = URL.createObjectURL(blob);
+
+        var player = document.getElementById("aiAudioPlayer");
+        player.style.display = "inline-block";
+        player.src = currentAudioUrl;
+        player.onended = function () { resolve(); };
+        player.onerror = function () { resolve(); };
+        player.play().catch(function () { resolve(); });
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function speakBrowserFallback(text) {
+    return new Promise(function (resolve) {
+      try {
+        if (!("speechSynthesis" in window)) {
           resolve();
           return;
         }
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
         u.lang = "ar-SA";
-        u.rate = rate || 1.0;
+        u.rate = 0.96;
         u.onend = function () { resolve(); };
         u.onerror = function () { resolve(); };
         window.speechSynthesis.speak(u);
@@ -904,6 +1014,96 @@
         resolve();
       }
     });
+  }
+
+  // لعبة الأسئلة بأسلوب Knowunity
+  function startGameQuiz(questions) {
+    gameQuestions = Array.isArray(questions) ? questions : [];
+    qIndex = 0;
+    xpScore = 0;
+    streakCount = 0;
+    updateGameBadges();
+    renderGameQuestion();
+  }
+
+  function renderGameQuestion() {
+    var container = document.getElementById("quizContainer");
+    if (!gameQuestions.length) {
+      container.innerHTML = "";
+      return;
+    }
+
+    if (qIndex >= gameQuestions.length) {
+      container.innerHTML =
+        '<div class="game-quiz-card">' +
+        '<h3 style="margin:0;">🏆 انتهى التحدي!</h3>' +
+        '<p style="margin:0;">جمعت <strong>' + xpScore + '</strong> نقطة وحققت أعلى سلسلة <strong>' + streakCount + '</strong>.</p>' +
+        '<button type="button" class="btn" onclick="startGameQuiz(gameQuestions)">🔁 العب التحدي مرة أخرى</button>' +
+        "</div>";
+      return;
+    }
+
+    var item = gameQuestions[qIndex];
+    var pct = Math.round(((qIndex) / gameQuestions.length) * 100);
+
+    var optionsHtml = (item.options || []).map(function (opt, idx) {
+      return (
+        '<button type="button" class="opt-btn" onclick="answerGameQuestion(' +
+        idx +
+        ", " +
+        Number(item.answerIndex || 0) +
+        ', this)">' +
+        escapeHtml(opt) +
+        "</button>"
+      );
+    }).join("");
+
+    container.innerHTML =
+      '<div class="game-quiz-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+      "<strong>🎮 سؤال " + (qIndex + 1) + " من " + gameQuestions.length + "</strong>" +
+      '<span style="font-size:0.82rem;color:var(--muted);">+25 نقطة لكل إجابة صحيحة</span>' +
+      "</div>" +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+      '<div style="font-size:1rem;font-weight:bold;">' + escapeHtml(item.question || "") + "</div>" +
+      '<div class="quiz-options">' + optionsHtml + "</div>" +
+      '<div id="gameFeedback" style="font-size:0.9rem;font-weight:bold;"></div>' +
+      '<div id="nextQBox"></div>' +
+      "</div>";
+  }
+
+  function answerGameQuestion(chosen, correct, btnEl) {
+    var allBtns = document.querySelectorAll(".opt-btn");
+    allBtns.forEach(function (b) { b.disabled = true; });
+    var feedback = document.getElementById("gameFeedback");
+    var item = gameQuestions[qIndex] || {};
+    var exp = item.explanation ? " — " + escapeHtml(item.explanation) : "";
+
+    if (chosen === correct) {
+      btnEl.classList.add("correct");
+      streakCount += 1;
+      xpScore += 25 + (streakCount > 1 ? 10 : 0);
+      updateGameBadges();
+      feedback.style.color = "var(--success)";
+      feedback.innerHTML = "🎉 إجابة صحيحة! كسبت نقاطاً إضافية." + exp;
+    } else {
+      btnEl.classList.add("wrong");
+      streakCount = 0;
+      updateGameBadges();
+      if (allBtns[correct]) allBtns[correct].classList.add("correct");
+      feedback.style.color = "var(--danger)";
+      feedback.innerHTML = "❌ محاولة جيدة! الصح مظلل باللون الأخضر." + exp;
+    }
+
+    document.getElementById("nextQBox").innerHTML =
+      '<button type="button" class="btn" style="margin-top:6px;" onclick="nextGameQuestion()">' +
+      (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") +
+      "</button>";
+  }
+
+  function nextGameQuestion() {
+    qIndex += 1;
+    renderGameQuestion();
   }
 
   function escapeHtml(str) {
@@ -924,15 +1124,18 @@
 
     var apiKey = document.getElementById("apiKeyInput").value.trim() || storedKey;
     var model = document.getElementById("modelInput").value.trim() || storedModel || "gemini-3.5-flash-lite";
-    var content = document.getElementById("lessonText").value.trim();
+    var topicInput = document.getElementById("topicInput").value.trim();
+    var hiddenText = document.getElementById("lessonText").value.trim();
     var mode = document.getElementById("studyMode").value;
+
+    var sourceContent = hiddenText || topicInput;
 
     if (!apiKey) {
       alert("الرجاء إدخال مفتاح Gemini API أولاً.");
       return;
     }
-    if (!content) {
-      alert("الرجاء رفع ملف أو كتابة نص الدرس.");
+    if (!sourceContent) {
+      alert("الرجاء رفع ملف، أو كتابة عنوان/موضوع الدرس.");
       return;
     }
 
@@ -945,35 +1148,37 @@
     isFlipped = false;
     autoSequenceActive = true;
     document.getElementById("startBtn").disabled = true;
-    setStatus("🧠 جاري إعداد البطاقات ومخطط السبورة...");
+    setStatus("🧠 جاري إعداد البطاقات وتحدي الأسئلة...");
 
     var prompt =
-      "أنت معلم يشرح بأسلوب بطاقات المذاكرة المنظمة لطالب في أول ثانوي (" + mode + ").\n" +
-      "حوّل المحتوى التالي إلى 4 بطاقات مذاكرة وسؤال اختبار واحد فقط.\n" +
-      "أرجع JSON حصراً بدون أي علامات markdown بالشكل التالي:\n" +
+      "أنت معلم تفاعلي بأسلوب Knowunity لطالب في المرحلة الثانوية (" + mode + ").\n" +
+      "أنشئ 4 بطاقات مذاكرة منظمة و3 أسئلة تحدي تفاعلية ممتعة.\n" +
+      "أرجع JSON حصراً بدون علامات markdown بالشكل التالي:\n" +
       '{\n' +
       '  "topic": "عنوان الدرس المختصر",\n' +
       '  "cards": [\n' +
       '    {\n' +
-      '      "tag": "مفهوم أساسي",\n' +
+      '      "tag": "فكرة أساسية",\n' +
       '      "title": "عنوان البطاقة",\n' +
-      '      "summary": "شرح مختصر وواضح للفكرة",\n' +
+      '      "summary": "شرح مختصر وواضح",\n' +
       '      "keyPoints": ["نقطة مهمة 1", "نقطة مهمة 2", "نقطة مهمة 3"],\n' +
-      '      "tip": "تنبيه أو قاعدة تسهل الحفظ والفهم",\n' +
-      '      "recallQuestion": "سؤال قصير لاختبار التذكر في هذه البطاقة",\n' +
-      '      "recallAnswer": "إجابة مختصرة وواضحة للسؤال",\n' +
-      '      "speech": "شرح صوتي واضح وكأن معلماً يشرح للطالب"\n' +
+      '      "tip": "تنبيه مهم للمذاكرة",\n' +
+      '      "recallQuestion": "سؤال تذكر قصير",\n' +
+      '      "recallAnswer": "إجابة مختصرة",\n' +
+      '      "speech": "شرح صوتي واضح وممتع"\n' +
       '    }\n' +
       '  ],\n' +
-      '  "quiz": {\n' +
-      '    "question": "سؤال اختيار من متعدد على الدرس",\n' +
-      '    "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],\n' +
-      '    "answerIndex": 0,\n' +
-      '    "explanation": "توضيح قصير لسبب صحة الإجابة"\n' +
-      '  }\n' +
+      '  "questions": [\n' +
+      '    {\n' +
+      '      "question": "سؤال تحدي سريع",\n' +
+      '      "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],\n' +
+      '      "answerIndex": 0,\n' +
+      '      "explanation": "توضيح سريع"\n' +
+      '    }\n' +
+      '  ]\n' +
       "}\n\n" +
-      "المحتوى الدراسي:\n" +
-      content.slice(0, 8000);
+      "العنوان/المحتوى:\n" +
+      sourceContent.slice(0, 8000);
 
     try {
       var url =
@@ -1014,18 +1219,17 @@
       }
 
       cardsData = parsed.cards;
-      quizData = parsed.quiz || null;
-      document.getElementById("topicBadge").textContent = parsed.topic || "الدرس الحالي";
-      renderQuiz(quizData);
+      document.getElementById("topicBadge").textContent = parsed.topic || topicInput || "الدرس الحالي";
+      startGameQuiz(parsed.questions || []);
 
-      setStatus("🔊 جاري الشرح وعرض البطاقات والمخطط...");
+      setStatus("🔊 جاري الشرح وعرض البطاقات...");
       for (var i = 0; i < cardsData.length; i++) {
         if (!autoSequenceActive) break;
         isFlipped = false;
         await showCard(i, true);
       }
       if (autoSequenceActive) {
-        setStatus("✅ اكتمل الشرح! يمكنك قلب البطاقات أو حل الاختبار.");
+        setStatus("✅ اكتمل الشرح! ابدأ تحدي الأسئلة بالأسفل.");
       }
     } catch (err) {
       setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
