@@ -582,15 +582,15 @@
           <div class="card-top-row">
             <span class="card-tag">جاهز للبدء</span>
           </div>
-          <h2 class="card-title">إعداد أسرع + تبديل تلقائي بين النماذج + لعبة مستقلة</h2>
+          <h2 class="card-title">إعداد أسرع + صوت ثابت بدون تبديل + لعبة مستقلة</h2>
           <p class="card-summary">
             ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح؛ وبعدها انتقل إلى تبويب <strong>🎮 اللعبة (اختبر نفسك)</strong> لتختبر فهمك بأسلوب لعبة.
           </p>
           <div class="bullets-box">
             <ul>
               <li>توليد أسرع للبطاقات والأسئلة مع تبديل تلقائي بين النماذج المتاحة.</li>
-              <li>فصل كامل بين قسم الشرح وقسم اللعبة حتى تذاكر ثم تختبر نفسك براحة.</li>
-              <li>رسم متتابع بالقلم على السبورة مع صوت رجالي قابل للتبديل في أي وقت.</li>
+              <li>ثبات الصوت المختار وعدم الرجوع للصوت الروبوتي تلقائياً.</li>
+              <li>فصل كامل بين قسم الشرح وقسم اللعبة.</li>
             </ul>
           </div>
         </div>
@@ -632,11 +632,11 @@
       <option value="تحدي سريع وأسئلة ذكية">تحدي سريع وأسئلة ذكية</option>
     </select>
 
-    <label>4. صوت المعلم (صوت رجالي — قابل للتغيير أثناء الشرح):</label>
+    <label>4. صوت المعلم (ثابت على اختيارك — قابل للتغيير):</label>
     <select id="maleVoiceSelect" onchange="onVoiceChanged()">
       <option value="Puck" selected>صوت رجالي واضح (Puck)</option>
       <option value="Charon">صوت رجالي عميق (Charon)</option>
-      <option value="browser-male">صوت المتصفح (احتياطي)</option>
+      <option value="browser-male">صوت المتصفح (اختياري)</option>
       <option value="off">بدون صوت</option>
     </select>
 
@@ -892,8 +892,8 @@
       setStatus("🔇 تم كتم الصوت.");
       return;
     }
-    setStatus("🔄 تم التبديل للصوت الجديد واستكمال الشرح...");
-    runCardSequenceFrom(currentIndex);
+    setStatus("🔄 تم تثبيت الصوت الجديد (" + choice + ")...");
+    playMaleVoice(cardsData[currentIndex].speech || cardsData[currentIndex].summary || "", choice, playbackToken);
   }
 
   function resumeFromCurrentCard() {
@@ -1250,7 +1250,11 @@
     stopAllPlayback(true);
     var card = cardsData[currentIndex];
     var voiceChoice = document.getElementById("maleVoiceSelect").value;
-    playMaleVoice(card.speech || card.summary || "", voiceChoice === "off" ? "Puck" : voiceChoice, playbackToken);
+    if (voiceChoice === "off") {
+      setStatus("🔇 الصوت متوقف حالياً، اختر صوتاً من القائمة أولاً.");
+      return;
+    }
+    playMaleVoice(card.speech || card.summary || "", voiceChoice, playbackToken);
   }
 
   function pcmBase64ToWavBlob(base64Str, sampleRate) {
@@ -1349,39 +1353,45 @@
     return new Blob([bytes], { type: inlineData.mimeType });
   }
 
+  // تثبيت الصوت المختار وعدم التبديل التلقائي لصوت آخر أو صوت روبوتي
   async function playMaleVoice(text, voiceChoice, myToken) {
     if (!text || voiceChoice === "off" || myToken !== playbackToken) return Promise.resolve();
+
+    if (voiceChoice === "browser-male") {
+      return speakBrowserMaleOnly(text, myToken);
+    }
 
     var apiKey = "";
     try {
       apiKey = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem("gemini_study_key") || "";
     } catch (e) {}
 
-    if (voiceChoice !== "browser-male" && apiKey) {
-      var voicesToTry = voiceChoice === "Charon" ? ["Charon", "Puck"] : ["Puck", "Charon"];
-      var modelsToTry = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+    if (!apiKey) {
+      setStatus("⚠️ أضف مفتاح Gemini API لاستخدام الصوت (" + voiceChoice + ").");
+      return Promise.resolve();
+    }
 
-      for (var v = 0; v < voicesToTry.length; v++) {
-        for (var m = 0; m < modelsToTry.length; m++) {
-          if (myToken !== playbackToken) return Promise.resolve();
-          try {
-            activeAbortController = new AbortController();
-            setStatus("🎙️ تحضير الصوت الرجالي (" + voicesToTry[v] + ")...");
-            var blob = await requestMaleGeminiTts(text, apiKey, voicesToTry[v], modelsToTry[m], activeAbortController.signal);
-            activeAbortController = null;
-            if (myToken !== playbackToken) return Promise.resolve();
-            setStatus("🔊 جاري الشرح بصوت رجالي...");
-            return await playAudioBlob(blob, myToken);
-          } catch (err) {
-            activeAbortController = null;
-            if (err && err.name === "AbortError") return Promise.resolve();
-          }
-        }
+    var ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+    for (var m = 0; m < ttsModels.length; m++) {
+      if (myToken !== playbackToken) return Promise.resolve();
+      try {
+        activeAbortController = new AbortController();
+        setStatus("🎙️ جاري تشغيل الصوت (" + voiceChoice + ")...");
+        var blob = await requestMaleGeminiTts(text, apiKey, voiceChoice, ttsModels[m], activeAbortController.signal);
+        activeAbortController = null;
+        if (myToken !== playbackToken) return Promise.resolve();
+        setStatus("🔊 الشرح شغال بصوت (" + voiceChoice + ")");
+        return await playAudioBlob(blob, myToken);
+      } catch (err) {
+        activeAbortController = null;
+        if (err && err.name === "AbortError") return Promise.resolve();
       }
     }
 
-    if (myToken !== playbackToken) return Promise.resolve();
-    return speakBrowserMaleFallback(text, myToken);
+    if (myToken === playbackToken) {
+      setStatus("⏸️ توقف الصوت (" + voiceChoice + ") مؤقتاً. اضغط (إعادة الاستماع) للمحاولة.");
+    }
+    return Promise.resolve();
   }
 
   function playAudioBlob(blob, myToken) {
@@ -1410,7 +1420,7 @@
         var playPromise = player.play();
         if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch(function () {
-            setStatus("▶️ اضغط تشغيل في الشريط الأسود بالأسفل لسماع الصوت.");
+            setStatus("▶️ اضغط تشغيل في مشغل الصوت بالأسفل.");
             done();
           });
         }
@@ -1420,7 +1430,7 @@
     });
   }
 
-  function speakBrowserMaleFallback(text, myToken) {
+  function speakBrowserMaleOnly(text, myToken) {
     return new Promise(function (resolve) {
       if (myToken !== playbackToken) {
         resolve();
