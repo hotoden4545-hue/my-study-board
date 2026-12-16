@@ -1754,3 +1754,73 @@
 
 </body>
 </html>
+async function generateLessonWithFallback(preferredModel, apiKey, prompt) {
+    var cleanPreferred = /2\.0-flash/i.test(preferredModel) ? "gemini-3.8-flash" : preferredModel;
+    var candidates = [
+      cleanPreferred,
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash"
+    ].filter(function (item, index, arr) {
+      return item && arr.indexOf(item) === index;
+    });
+
+    var lastError = null;
+
+    for (var i = 0; i < candidates.length; i++) {
+      var m = candidates[i];
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          if (i > 0 || attempt > 0) {
+            setStatus("⚡ جاري التجربة عبر (" + m + ")...");
+          }
+          var url =
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(m) +
+            ":generateContent?key=" +
+            encodeURIComponent(apiKey);
+
+          var res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.4
+              }
+            })
+          });
+
+          var data = await res.json();
+          if (!res.ok || data.error) {
+            var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+            var isRetryable = /high demand|overloaded|quota|unavailable|no longer available|404|429|503/i.test(errMsg);
+            lastError = new Error(errMsg);
+            if (isRetryable && attempt === 0) {
+              await new Promise(function (r) { setTimeout(r, 500); });
+              continue;
+            }
+            break;
+          }
+
+          var raw =
+            (data &&
+              data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] &&
+              data.candidates[0].content.parts[0].text) || "{}";
+
+          try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
+          document.getElementById("modelInput").value = m;
+          return { parsed: safeParseJson(raw), usedModel: m };
+        } catch (e) {
+          lastError = e;
+        }
+      }
+    }
+
+    throw lastError || new Error("تعذر الاتصال بالنماذج حالياً.");
+  }
