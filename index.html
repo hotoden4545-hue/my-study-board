@@ -534,7 +534,7 @@
         <div class="bullets-box">
           <ul>
             <li>واجهة مرتبة تخفي النصوص المزعجة وتعرض الخلاصة والمخطط فقط.</li>
-            <li>صوت قراءة أقرب للطبيعي عبر Gemini TTS مع إمكانية الإيقاف وإعادة التشغيل.</li>
+            <li>صوت قراءة طبيعي عبر Gemini TTS مع إمكانية الإيقاف وإعادة التشغيل.</li>
             <li>أسئلة بأسلوب لعبة تجمع فيها النقاط وتبني سلسلة إجابات صحيحة.</li>
           </ul>
         </div>
@@ -545,7 +545,7 @@
 
     <div class="narration-bar">
       <span id="narrationText">🔊 نص الشرح الصوتي سيظهر هنا...</span>
-      <audio id="aiAudioPlayer" controls style="height:32px;max-width:260px;display:none;"></audio>
+      <audio id="aiAudioPlayer" controls style="height:34px;max-width:280px;display:none;"></audio>
     </div>
   </section>
 
@@ -706,7 +706,6 @@
     }
   }
 
-  // معالجة آمنة لرد JSON حتى لو احتوى على فواصل زائدة أو نص خارج الأقواس
   function safeParseJson(rawText) {
     var cleaned = String(rawText || "")
       .replace(/```json|```/gi, "")
@@ -879,6 +878,18 @@
     showCard(currentIndex, false);
   }
 
+  function prevCard() {
+    autoSequenceActive = false;
+    isFlipped = false;
+    showCard(currentIndex - 1, true);
+  }
+
+  function nextCard() {
+    autoSequenceActive = false;
+    isFlipped = false;
+    showCard(currentIndex + 1, true);
+  }
+
   function showCard(index, shouldSpeak) {
     if (!cardsData.length) return Promise.resolve();
     currentIndex = Math.max(0, Math.min(index, cardsData.length - 1));
@@ -938,7 +949,103 @@
     if (!cardsData.length) return;
     var card = cardsData[currentIndex];
     var engine = document.getElementById("voiceEngine").value;
-    playNaturalVoice(card.speech || card.summary || "", engine === "off" ? "browser-tts" : engine);
+    playNaturalVoice(card.speech || card.summary || "", engine === "off" ? "gemini-tts" : engine);
+  }
+
+  // إضافة ترويسة WAV لبيانات PCM الخام القادمة من Gemini TTS حتى يشتغل الصوت في المتصفح
+  function pcmBase64ToWavBlob(base64Str, sampleRate) {
+    var binary = atob(base64Str);
+    var dataLen = binary.length;
+    var buffer = new ArrayBuffer(44 + dataLen);
+    var view = new DataView(buffer);
+
+    function writeString(offset, str) {
+      for (var i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    var numChannels = 1;
+    var bitsPerSample = 16;
+    var byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+    var blockAlign = numChannels * (bitsPerSample / 8);
+
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLen, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLen, true);
+
+    var bytes = new Uint8Array(buffer, 44);
+    for (var j = 0; j < dataLen; j++) {
+      bytes[j] = binary.charCodeAt(j);
+    }
+
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  async function requestGeminiTtsAudio(text, apiKey, ttsModel) {
+    var ttsUrl =
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(ttsModel) +
+      ":generateContent?key=" +
+      encodeURIComponent(apiKey);
+
+    var res = await fetch(ttsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "اقرأ النص التالي بصوت معلم عربي واضح وهادئ:\n" + text }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: "Aoede" }
+            }
+          }
+        }
+      })
+    });
+
+    var data = await res.json();
+    if (!res.ok || data.error) {
+      throw new Error((data && data.error && data.error.message) || ("TTS HTTP " + res.status));
+    }
+
+    var inlineData =
+      data &&
+      data.candidates &&
+      data.candidates[0] &&
+      data.candidates[0].content &&
+      data.candidates[0].content.parts &&
+      data.candidates[0].content.parts[0] &&
+      data.candidates[0].content.parts[0].inlineData;
+
+    if (!inlineData || !inlineData.data) {
+      throw new Error("لم يرجع بيانات صوتية");
+    }
+
+    var mime = String(inlineData.mimeType || "").toLowerCase();
+    if (mime.indexOf("pcm") !== -1 || mime.indexOf("l16") !== -1 || !mime) {
+      var rateMatch = mime.match(/rate=(\d+)/);
+      var sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      return pcmBase64ToWavBlob(inlineData.data, sampleRate);
+    }
+
+    var binary = atob(inlineData.data);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: inlineData.mimeType });
   }
 
   async function playNaturalVoice(text, engine) {
@@ -950,56 +1057,26 @@
     } catch (e) {}
 
     if (engine === "gemini-tts" && apiKey) {
-      try {
-        var ttsUrl =
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" +
-          encodeURIComponent(apiKey);
-
-        var res = await fetch(ttsUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: "اقرأ هذا الشرح التعليمي بوضوح وهدوء بأسلوب معلم ودود:\n" + text }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: "Aoede" }
-                }
-              }
-            }
-          })
-        });
-
-        var data = await res.json();
-        var inlineData =
-          data &&
-          data.candidates &&
-          data.candidates[0] &&
-          data.candidates[0].content &&
-          data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] &&
-          data.candidates[0].content.parts[0].inlineData;
-
-        if (inlineData && inlineData.data) {
-          return await playBase64Audio(inlineData.data, inlineData.mimeType || "audio/wav");
+      var ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+      for (var m = 0; m < ttsModels.length; m++) {
+        try {
+          setStatus("🎙️ جاري توليد الصوت الطبيعي...");
+          var audioBlob = await requestGeminiTtsAudio(text, apiKey, ttsModels[m]);
+          setStatus("🔊 جاري تشغيل الشرح الصوتي...");
+          return await playAudioBlob(audioBlob);
+        } catch (err) {
+          console.warn("TTS fallback:", ttsModels[m], err.message);
         }
-      } catch (e) {}
+      }
+      setStatus("⚠️ تعذر صوت Gemini TTS، تم التحويل لصوت المتصفح.");
     }
 
     return speakBrowserFallback(text);
   }
 
-  function playBase64Audio(base64Str, mimeType) {
+  function playAudioBlob(blob) {
     return new Promise(function (resolve) {
       try {
-        var binary = atob(base64Str);
-        var len = binary.length;
-        var bytes = new Uint8Array(len);
-        for (var i = 0; i < len; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        var blob = new Blob([bytes], { type: mimeType });
         if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = URL.createObjectURL(blob);
 
@@ -1008,7 +1085,14 @@
         player.src = currentAudioUrl;
         player.onended = function () { resolve(); };
         player.onerror = function () { resolve(); };
-        player.play().catch(function () { resolve(); });
+
+        var playPromise = player.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(function () {
+            setStatus("▶️ اضغط زر التشغيل في الشريط الأسود بالأسفل لسماع الصوت.");
+            resolve();
+          });
+        }
       } catch (e) {
         resolve();
       }
