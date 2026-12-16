@@ -556,7 +556,6 @@
       </div>
     </div>
 
-    <!-- قسم الشرح المستقل -->
     <div id="explainSection" style="display:flex;flex-direction:column;gap:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div class="tabs-bar" id="tabsBar"></div>
@@ -583,7 +582,7 @@
           <div class="card-top-row">
             <span class="card-tag">جاهز للبدء</span>
           </div>
-          <h2 class="card-title">إعداد أسرع + تبديل تلقائي عند ضغط النموذج + لعبة مستقلة</h2>
+          <h2 class="card-title">إعداد أسرع + تبديل تلقائي بين النماذج + لعبة مستقلة</h2>
           <p class="card-summary">
             ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح؛ وبعدها انتقل إلى تبويب <strong>🎮 اللعبة (اختبر نفسك)</strong> لتختبر فهمك بأسلوب لعبة.
           </p>
@@ -603,7 +602,6 @@
       </div>
     </div>
 
-    <!-- قسم اللعبة المستقل (اختبر نفسك) -->
     <div id="gameSection" style="display:none;flex-direction:column;gap:14px;">
       <div id="quizContainer">
         <div class="game-quiz-card">
@@ -694,6 +692,18 @@
 
   window.addEventListener("resize", resizeBoard);
 
+  function initModelField() {
+    var savedModel = "";
+    try {
+      savedModel = localStorage.getItem("gemini_study_model") || "";
+    } catch (e) {}
+    if (!savedModel || /2\.0-flash/i.test(savedModel)) {
+      savedModel = "gemini-3.8-flash";
+      try { localStorage.setItem("gemini_study_model", savedModel); } catch (e) {}
+    }
+    document.getElementById("modelInput").value = savedModel;
+  }
+
   window.addEventListener("DOMContentLoaded", function () {
     try {
       var savedTheme = localStorage.getItem("study_theme");
@@ -702,14 +712,12 @@
         document.getElementById("themeBtn").textContent = "☀️ الوضع الفاتح";
       }
       var savedKey = localStorage.getItem("gemini_study_key");
-      var savedModel = localStorage.getItem("gemini_study_model");
       if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
-      document.getElementById("modelInput").value = savedModel || "gemini-2.5-flash";
     } catch (e) {}
+    initModelField();
     resizeBoard();
   });
 
-  // فصل كامل بين وضع الشرح ووضع اللعبة
   function switchViewMode(mode) {
     activeViewMode = mode;
     var explainSec = document.getElementById("explainSection");
@@ -754,7 +762,9 @@
 
   function saveSettings() {
     var key = document.getElementById("apiKeyInput").value.trim();
-    var model = document.getElementById("modelInput").value.trim() || "gemini-2.5-flash";
+    var rawModel = document.getElementById("modelInput").value.trim();
+    var model = (!rawModel || /2\.0-flash/i.test(rawModel)) ? "gemini-3.8-flash" : rawModel;
+    document.getElementById("modelInput").value = model;
     if (!key) {
       alert("الرجاء إدخال مفتاح API أولاً.");
       return;
@@ -1072,7 +1082,7 @@
   function animateHandDrawing(card, idx, myToken) {
     return new Promise(function (resolve) {
       var start = performance.now();
-      var duration = 1450; // سرعة رسم سلسة ومريحة بدون إطالة
+      var duration = 1450;
       function step(now) {
         if (myToken !== playbackToken) {
           resolve();
@@ -1593,13 +1603,13 @@
       .replace(/"/g, "&quot;");
   }
 
-  // استدعاء سريع مع تبديل تلقائي بين النماذج عند ضغط الخوادم
   async function generateLessonWithFallback(preferredModel, apiKey, prompt) {
+    var cleanPreferred = (!preferredModel || /2\.0-flash/i.test(preferredModel)) ? "gemini-3.8-flash" : preferredModel;
     var candidates = [
-      preferredModel,
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash"
+      cleanPreferred,
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash"
     ].filter(function (item, index, arr) {
       return item && arr.indexOf(item) === index;
     });
@@ -1611,7 +1621,7 @@
       for (var attempt = 0; attempt < 2; attempt++) {
         try {
           if (i > 0 || attempt > 0) {
-            setStatus("⚡ ضغط مؤقت، جاري التحويل السريع إلى (" + m + ")...");
+            setStatus("⚡ جاري التجربة عبر (" + m + ")...");
           }
           var url =
             "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -1634,10 +1644,10 @@
           var data = await res.json();
           if (!res.ok || data.error) {
             var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-            var isBusy = /high demand|overloaded|quota|unavailable|429|503/i.test(errMsg);
+            var isRetryable = /high demand|overloaded|quota|unavailable|no longer available|404|429|503/i.test(errMsg);
             lastError = new Error(errMsg);
-            if (isBusy && attempt === 0) {
-              await new Promise(function (r) { setTimeout(r, 700); });
+            if (isRetryable && attempt === 0) {
+              await new Promise(function (r) { setTimeout(r, 500); });
               continue;
             }
             break;
@@ -1652,6 +1662,8 @@
               data.candidates[0].content.parts[0] &&
               data.candidates[0].content.parts[0].text) || "{}";
 
+          try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
+          document.getElementById("modelInput").value = m;
           return { parsed: safeParseJson(raw), usedModel: m };
         } catch (e) {
           lastError = e;
@@ -1671,7 +1683,8 @@
     } catch (e) {}
 
     var apiKey = document.getElementById("apiKeyInput").value.trim() || storedKey;
-    var model = document.getElementById("modelInput").value.trim() || storedModel || "gemini-2.5-flash";
+    var rawModel = document.getElementById("modelInput").value.trim() || storedModel;
+    var model = (!rawModel || /2\.0-flash/i.test(rawModel)) ? "gemini-3.8-flash" : rawModel;
     var topicInput = document.getElementById("topicInput").value.trim();
     var hiddenText = document.getElementById("lessonText").value.trim();
     var mode = document.getElementById("studyMode").value;
@@ -1754,73 +1767,3 @@
 
 </body>
 </html>
-async function generateLessonWithFallback(preferredModel, apiKey, prompt) {
-    var cleanPreferred = /2\.0-flash/i.test(preferredModel) ? "gemini-3.8-flash" : preferredModel;
-    var candidates = [
-      cleanPreferred,
-      "gemini-3.8-flash",
-      "gemini-3.5-flash-lite",
-      "gemini-2.5-flash"
-    ].filter(function (item, index, arr) {
-      return item && arr.indexOf(item) === index;
-    });
-
-    var lastError = null;
-
-    for (var i = 0; i < candidates.length; i++) {
-      var m = candidates[i];
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          if (i > 0 || attempt > 0) {
-            setStatus("⚡ جاري التجربة عبر (" + m + ")...");
-          }
-          var url =
-            "https://generativelanguage.googleapis.com/v1beta/models/" +
-            encodeURIComponent(m) +
-            ":generateContent?key=" +
-            encodeURIComponent(apiKey);
-
-          var res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.4
-              }
-            })
-          });
-
-          var data = await res.json();
-          if (!res.ok || data.error) {
-            var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-            var isRetryable = /high demand|overloaded|quota|unavailable|no longer available|404|429|503/i.test(errMsg);
-            lastError = new Error(errMsg);
-            if (isRetryable && attempt === 0) {
-              await new Promise(function (r) { setTimeout(r, 500); });
-              continue;
-            }
-            break;
-          }
-
-          var raw =
-            (data &&
-              data.candidates &&
-              data.candidates[0] &&
-              data.candidates[0].content &&
-              data.candidates[0].content.parts &&
-              data.candidates[0].content.parts[0] &&
-              data.candidates[0].content.parts[0].text) || "{}";
-
-          try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
-          document.getElementById("modelInput").value = m;
-          return { parsed: safeParseJson(raw), usedModel: m };
-        } catch (e) {
-          lastError = e;
-        }
-      }
-    }
-
-    throw lastError || new Error("تعذر الاتصال بالنماذج حالياً.");
-  }
