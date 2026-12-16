@@ -399,7 +399,6 @@
       color: var(--tip-text);
     }
 
-    /* منطقة الأسئلة بأسلوب لعبة */
     .game-quiz-card {
       background-color: var(--card-alt);
       border: 1px solid var(--border);
@@ -707,6 +706,29 @@
     }
   }
 
+  // معالجة آمنة لرد JSON حتى لو احتوى على فواصل زائدة أو نص خارج الأقواس
+  function safeParseJson(rawText) {
+    var cleaned = String(rawText || "")
+      .replace(/```json|```/gi, "")
+      .trim();
+
+    var firstBrace = cleaned.indexOf("{");
+    var lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+    }
+
+    try {
+      return JSON.parse(cleaned);
+    } catch (err1) {
+      var fixed = cleaned
+        .replace(/,\s*([}\]])/g, "$1")
+        .replace(/([{,]\s*)([A-Za-z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/[\u0000-\u001F]+/g, " ");
+      return JSON.parse(fixed);
+    }
+  }
+
   function drawWelcomeBoard() {
     if (!ctx) return;
     var isDark = document.body.classList.contains("dark");
@@ -919,7 +941,6 @@
     playNaturalVoice(card.speech || card.summary || "", engine === "off" ? "browser-tts" : engine);
   }
 
-  // صوت أقرب للطبيعي عبر Gemini TTS مع رجوع تلقائي لصوت المتصفح عند الحاجة
   async function playNaturalVoice(text, engine) {
     if (!text || engine === "off") return Promise.resolve();
 
@@ -963,9 +984,7 @@
         if (inlineData && inlineData.data) {
           return await playBase64Audio(inlineData.data, inlineData.mimeType || "audio/wav");
         }
-      } catch (e) {
-        // نستخدم صوت المتصفح كبديل فوري إذا تعذر توليد الصوت عبر TTS
-      }
+      } catch (e) {}
     }
 
     return speakBrowserFallback(text);
@@ -1016,7 +1035,6 @@
     });
   }
 
-  // لعبة الأسئلة بأسلوب Knowunity
   function startGameQuiz(questions) {
     gameQuestions = Array.isArray(questions) ? questions : [];
     qIndex = 0;
@@ -1044,7 +1062,7 @@
     }
 
     var item = gameQuestions[qIndex];
-    var pct = Math.round(((qIndex) / gameQuestions.length) * 100);
+    var pct = Math.round((qIndex / gameQuestions.length) * 100);
 
     var optionsHtml = (item.options || []).map(function (opt, idx) {
       return (
@@ -1153,7 +1171,8 @@
     var prompt =
       "أنت معلم تفاعلي بأسلوب Knowunity لطالب في المرحلة الثانوية (" + mode + ").\n" +
       "أنشئ 4 بطاقات مذاكرة منظمة و3 أسئلة تحدي تفاعلية ممتعة.\n" +
-      "أرجع JSON حصراً بدون علامات markdown بالشكل التالي:\n" +
+      "التزم بقواعد JSON الصارمة: استخدم علامات اقتباس مزدوجة فقط في أسماء الحقول والنصوص، وتجنب الفواصل الزائدة.\n" +
+      "أرجع JSON حصراً بالشكل التالي:\n" +
       '{\n' +
       '  "topic": "عنوان الدرس المختصر",\n' +
       '  "cards": [\n' +
@@ -1178,7 +1197,7 @@
       '  ]\n' +
       "}\n\n" +
       "العنوان/المحتوى:\n" +
-      sourceContent.slice(0, 8000);
+      sourceContent.slice(0, 6500);
 
     try {
       var url =
@@ -1201,19 +1220,16 @@
         throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
       }
 
-      var raw = (
+      var raw =
         (data &&
           data.candidates &&
           data.candidates[0] &&
           data.candidates[0].content &&
           data.candidates[0].content.parts &&
           data.candidates[0].content.parts[0] &&
-          data.candidates[0].content.parts[0].text) || "{}"
-      )
-        .replace(/```json|```/g, "")
-        .trim();
+          data.candidates[0].content.parts[0].text) || "{}";
 
-      var parsed = JSON.parse(raw);
+      var parsed = safeParseJson(raw);
       if (!Array.isArray(parsed.cards) || !parsed.cards.length) {
         throw new Error("لم يتم إنشاء بطاقات الدرس.");
       }
