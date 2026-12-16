@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مذاكرتي — تحدي Knowunity</title>
+  <title>مذاكرتي — لعبة وصوت رجالي</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -409,6 +409,23 @@
       gap: 12px;
     }
 
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
     .progress-track {
       width: 100%;
       height: 10px;
@@ -487,7 +504,7 @@
 <header>
   <div class="brand">
     <span class="brand-badge">Knowunity Game</span>
-    <h1>سبورتي وتحدي المذاكرة</h1>
+    <h1>سبورتي ولعبة المذاكرة</h1>
   </div>
   <div class="api-box">
     <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الداكن</button>
@@ -525,17 +542,17 @@
     <div id="cardContainer">
       <div class="flash-card">
         <div class="card-top-row">
-          <span class="card-tag">جاهز للتحدي</span>
+          <span class="card-tag">جاهز للبدء</span>
         </div>
-        <h2 class="card-title">بطاقات ذكية + صوت بشري طبيعي + أسئلة لعبة</h2>
+        <h2 class="card-title">بطاقات شرح + صوت رجالي + لعبة مبنية على الموضوع</h2>
         <p class="card-summary">
-          ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط بدون الحاجة لعرض نص طويل، ثم ابدأ الشرح واستعد لتحدي الأسئلة التفاعلي.
+          ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، وابدأ الشرح ثم ادخل التحدي المبني على نفس الدرس لتجمع النقاط وتختبر فهمك.
         </p>
         <div class="bullets-box">
           <ul>
-            <li>واجهة مرتبة تخفي النصوص المزعجة وتعرض الخلاصة والمخطط فقط.</li>
-            <li>صوت قراءة طبيعي عبر Gemini TTS مع إمكانية الإيقاف وإعادة التشغيل.</li>
-            <li>أسئلة بأسلوب لعبة تجمع فيها النقاط وتبني سلسلة إجابات صحيحة.</li>
+            <li>واجهة منظمة تخفي النصوص الطويلة وتعرض الخلاصة ومخطط السبورة.</li>
+            <li>صوت قراءة رجالي واضح عبر Gemini TTS مع بديل صوتي تلقائي.</li>
+            <li>لعبة أسئلة مؤقتة مبنية على نفس الموضوع مع مكافأة سرعة وسلسلة إجابات.</li>
           </ul>
         </div>
       </div>
@@ -568,14 +585,15 @@
       <option value="تحدي سريع وأسئلة ذكية">تحدي سريع وأسئلة ذكية</option>
     </select>
 
-    <label>4. نوع الصوت:</label>
-    <select id="voiceEngine">
-      <option value="gemini-tts" selected>صوت طبيعي (Gemini TTS)</option>
-      <option value="browser-tts">صوت المتصفح (احتياطي)</option>
+    <label>4. صوت المعلم (صوت رجالي):</label>
+    <select id="maleVoiceSelect">
+      <option value="Puck" selected>صوت رجالي واضح (Puck)</option>
+      <option value="Charon">صوت رجالي عميق (Charon)</option>
+      <option value="browser-male">صوت المتصفح (احتياطي)</option>
       <option value="off">بدون صوت</option>
     </select>
 
-    <button type="button" class="btn" id="startBtn" onclick="startStudy()">▶️ ابدأ الشرح والتحدي</button>
+    <button type="button" class="btn" id="startBtn" onclick="startStudy()">▶️ ابدأ الشرح واللعبة</button>
     <div class="controls-row">
       <button type="button" class="btn btn-ghost" onclick="stopAudio()">⏹️ إيقاف الصوت</button>
       <button type="button" class="btn btn-ghost" onclick="resetStage()">🧹 تفريغ</button>
@@ -601,6 +619,8 @@
   var qIndex = 0;
   var xpScore = 0;
   var streakCount = 0;
+  var timeLeft = 20;
+  var timerInterval = null;
   var currentAudioUrl = null;
 
   var canvas = document.getElementById("studyBoard");
@@ -835,6 +855,7 @@
 
   function resetStage() {
     stopAudio();
+    if (timerInterval) clearInterval(timerInterval);
     cardsData = [];
     gameQuestions = [];
     currentIndex = 0;
@@ -937,10 +958,10 @@
     document.getElementById("narrationText").textContent = "🔊 " + speechText;
 
     var animPromise = animateDiagram(card, currentIndex);
-    var engine = document.getElementById("voiceEngine").value;
+    var voiceChoice = document.getElementById("maleVoiceSelect").value;
 
-    if (shouldSpeak && engine !== "off") {
-      return Promise.all([animPromise, playNaturalVoice(speechText, engine)]);
+    if (shouldSpeak && voiceChoice !== "off") {
+      return Promise.all([animPromise, playMaleVoice(speechText, voiceChoice)]);
     }
     return animPromise;
   }
@@ -948,11 +969,10 @@
   function replayCurrentVoice() {
     if (!cardsData.length) return;
     var card = cardsData[currentIndex];
-    var engine = document.getElementById("voiceEngine").value;
-    playNaturalVoice(card.speech || card.summary || "", engine === "off" ? "gemini-tts" : engine);
+    var voiceChoice = document.getElementById("maleVoiceSelect").value;
+    playMaleVoice(card.speech || card.summary || "", voiceChoice === "off" ? "Puck" : voiceChoice);
   }
 
-  // إضافة ترويسة WAV لبيانات PCM الخام القادمة من Gemini TTS حتى يشتغل الصوت في المتصفح
   function pcmBase64ToWavBlob(base64Str, sampleRate) {
     var binary = atob(base64Str);
     var dataLen = binary.length;
@@ -992,7 +1012,7 @@
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  async function requestGeminiTtsAudio(text, apiKey, ttsModel) {
+  async function requestMaleGeminiTts(text, apiKey, voiceName, ttsModel) {
     var ttsUrl =
       "https://generativelanguage.googleapis.com/v1beta/models/" +
       encodeURIComponent(ttsModel) +
@@ -1003,12 +1023,12 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: "اقرأ النص التالي بصوت معلم عربي واضح وهادئ:\n" + text }] }],
+        contents: [{ parts: [{ text: "اقرأ هذا الشرح بصوت معلم رجالي عربي واضح ومريح:\n" + text }] }],
         generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: "Aoede" }
+              prebuiltVoiceConfig: { voiceName: voiceName }
             }
           }
         }
@@ -1048,30 +1068,33 @@
     return new Blob([bytes], { type: inlineData.mimeType });
   }
 
-  async function playNaturalVoice(text, engine) {
-    if (!text || engine === "off") return Promise.resolve();
+  async function playMaleVoice(text, voiceChoice) {
+    if (!text || voiceChoice === "off") return Promise.resolve();
 
     var apiKey = "";
     try {
       apiKey = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem("gemini_study_key") || "";
     } catch (e) {}
 
-    if (engine === "gemini-tts" && apiKey) {
-      var ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
-      for (var m = 0; m < ttsModels.length; m++) {
-        try {
-          setStatus("🎙️ جاري توليد الصوت الطبيعي...");
-          var audioBlob = await requestGeminiTtsAudio(text, apiKey, ttsModels[m]);
-          setStatus("🔊 جاري تشغيل الشرح الصوتي...");
-          return await playAudioBlob(audioBlob);
-        } catch (err) {
-          console.warn("TTS fallback:", ttsModels[m], err.message);
+    if (voiceChoice !== "browser-male" && apiKey) {
+      var voicesToTry = voiceChoice === "Charon" ? ["Charon", "Puck"] : ["Puck", "Charon"];
+      var modelsToTry = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+
+      for (var v = 0; v < voicesToTry.length; v++) {
+        for (var m = 0; m < modelsToTry.length; m++) {
+          try {
+            setStatus("🎙️ جاري توليد الصوت الرجالي (" + voicesToTry[v] + ")...");
+            var blob = await requestMaleGeminiTts(text, apiKey, voicesToTry[v], modelsToTry[m]);
+            setStatus("🔊 جاري تشغيل الشرح بصوت رجالي...");
+            return await playAudioBlob(blob);
+          } catch (err) {
+            console.warn("Male TTS fallback:", voicesToTry[v], modelsToTry[m], err.message);
+          }
         }
       }
-      setStatus("⚠️ تعذر صوت Gemini TTS، تم التحويل لصوت المتصفح.");
     }
 
-    return speakBrowserFallback(text);
+    return speakBrowserMaleFallback(text);
   }
 
   function playAudioBlob(blob) {
@@ -1099,7 +1122,7 @@
     });
   }
 
-  function speakBrowserFallback(text) {
+  function speakBrowserMaleFallback(text) {
     return new Promise(function (resolve) {
       try {
         if (!("speechSynthesis" in window)) {
@@ -1108,7 +1131,15 @@
         }
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = "ar-SA";
+        var voices = window.speechSynthesis.getVoices() || [];
+        var maleVoice = voices.find(function (v) {
+          return /ar/i.test(v.lang) && /naayf|hamed|tarik|male|man/i.test(v.name);
+        }) || voices.find(function (v) {
+          return /ar/i.test(v.lang);
+        });
+        if (maleVoice) u.voice = maleVoice;
+        u.lang = maleVoice && maleVoice.lang ? maleVoice.lang : "ar-SA";
+        u.pitch = 0.85;
         u.rate = 0.96;
         u.onend = function () { resolve(); };
         u.onerror = function () { resolve(); };
@@ -1119,38 +1150,84 @@
     });
   }
 
-  function startGameQuiz(questions) {
+  // لعبة الأسئلة المبنية على نفس الموضوع مع عدّاد زمني ومكافآت
+  function startTopicGame(questions) {
     gameQuestions = Array.isArray(questions) ? questions : [];
     qIndex = 0;
     xpScore = 0;
     streakCount = 0;
     updateGameBadges();
-    renderGameQuestion();
+    renderTopicQuestion();
   }
 
-  function renderGameQuestion() {
+  function startQuestionTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timeLeft = 20;
+    var timerEl = document.getElementById("qTimer");
+    if (timerEl) timerEl.textContent = "⏱️ الوقت: " + timeLeft + "ث";
+
+    timerInterval = setInterval(function () {
+      timeLeft -= 1;
+      var el = document.getElementById("qTimer");
+      if (el) el.textContent = "⏱️ الوقت: " + Math.max(0, timeLeft) + "ث";
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timeoutQuestion();
+      }
+    }, 1000);
+  }
+
+  function timeoutQuestion() {
+    var allBtns = document.querySelectorAll(".opt-btn");
+    if (!allBtns.length || allBtns[0].disabled) return;
+    allBtns.forEach(function (b) { b.disabled = true; });
+    var item = gameQuestions[qIndex] || {};
+    var correct = Number(item.answerIndex || 0);
+    if (allBtns[correct]) allBtns[correct].classList.add("correct");
+    streakCount = 0;
+    updateGameBadges();
+
+    var feedback = document.getElementById("gameFeedback");
+    if (feedback) {
+      feedback.style.color = "var(--danger)";
+      feedback.innerHTML = "⏰ انتهى الوقت! الإجابة الصحيحة محددة باللون الأخضر." + (item.explanation ? " — " + escapeHtml(item.explanation) : "");
+    }
+    var nextBox = document.getElementById("nextQBox");
+    if (nextBox) {
+      nextBox.innerHTML =
+        '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' +
+        (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") +
+        "</button>";
+    }
+  }
+
+  function renderTopicQuestion() {
     var container = document.getElementById("quizContainer");
+    if (timerInterval) clearInterval(timerInterval);
+
     if (!gameQuestions.length) {
       container.innerHTML = "";
       return;
     }
 
     if (qIndex >= gameQuestions.length) {
+      var rank = xpScore >= 120 ? "🥇 بطل الدرس" : xpScore >= 60 ? "🥈 متقن ممتاز" : "🥉 بداية موفقة";
       container.innerHTML =
         '<div class="game-quiz-card">' +
-        '<h3 style="margin:0;">🏆 انتهى التحدي!</h3>' +
-        '<p style="margin:0;">جمعت <strong>' + xpScore + '</strong> نقطة وحققت أعلى سلسلة <strong>' + streakCount + '</strong>.</p>' +
-        '<button type="button" class="btn" onclick="startGameQuiz(gameQuestions)">🔁 العب التحدي مرة أخرى</button>' +
+        '<h3 style="margin:0;">🏆 انتهت اللعبة! — ' + rank + "</h3>" +
+        '<p style="margin:0;">مجموع نقاطك: <strong>' + xpScore + '</strong> XP | أطول سلسلة صحيحة: <strong>' + streakCount + '</strong></p>' +
+        '<button type="button" class="btn" onclick="startTopicGame(gameQuestions)">🔁 العب التحدي مرة أخرى</button>' +
         "</div>";
       return;
     }
 
     var item = gameQuestions[qIndex];
     var pct = Math.round((qIndex / gameQuestions.length) * 100);
+    var qTypeLabel = item.typeBadge || "تحدي الدرس";
 
     var optionsHtml = (item.options || []).map(function (opt, idx) {
       return (
-        '<button type="button" class="opt-btn" onclick="answerGameQuestion(' +
+        '<button type="button" class="opt-btn" onclick="answerTopicQuestion(' +
         idx +
         ", " +
         Number(item.answerIndex || 0) +
@@ -1162,19 +1239,22 @@
 
     container.innerHTML =
       '<div class="game-quiz-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-      "<strong>🎮 سؤال " + (qIndex + 1) + " من " + gameQuestions.length + "</strong>" +
-      '<span style="font-size:0.82rem;color:var(--muted);">+25 نقطة لكل إجابة صحيحة</span>' +
+      '<div class="game-top-bar">' +
+      "<strong>🎮 سؤال " + (qIndex + 1) + " من " + gameQuestions.length + " (" + escapeHtml(qTypeLabel) + ")</strong>" +
+      '<span class="timer-pill" id="qTimer">⏱️ الوقت: 20ث</span>' +
       "</div>" +
       '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-      '<div style="font-size:1rem;font-weight:bold;">' + escapeHtml(item.question || "") + "</div>" +
+      '<div style="font-size:1.02rem;font-weight:bold;">' + escapeHtml(item.question || "") + "</div>" +
       '<div class="quiz-options">' + optionsHtml + "</div>" +
       '<div id="gameFeedback" style="font-size:0.9rem;font-weight:bold;"></div>' +
       '<div id="nextQBox"></div>' +
       "</div>";
+
+    startQuestionTimer();
   }
 
-  function answerGameQuestion(chosen, correct, btnEl) {
+  function answerTopicQuestion(chosen, correct, btnEl) {
+    if (timerInterval) clearInterval(timerInterval);
     var allBtns = document.querySelectorAll(".opt-btn");
     allBtns.forEach(function (b) { b.disabled = true; });
     var feedback = document.getElementById("gameFeedback");
@@ -1184,28 +1264,31 @@
     if (chosen === correct) {
       btnEl.classList.add("correct");
       streakCount += 1;
-      xpScore += 25 + (streakCount > 1 ? 10 : 0);
+      var speedBonus = Math.max(5, Math.floor(timeLeft / 2));
+      var streakBonus = streakCount > 1 ? 10 : 0;
+      var earned = 25 + speedBonus + streakBonus;
+      xpScore += earned;
       updateGameBadges();
       feedback.style.color = "var(--success)";
-      feedback.innerHTML = "🎉 إجابة صحيحة! كسبت نقاطاً إضافية." + exp;
+      feedback.innerHTML = "🎉 إجابة صحيحة! +" + earned + " نقطة." + exp;
     } else {
       btnEl.classList.add("wrong");
       streakCount = 0;
       updateGameBadges();
       if (allBtns[correct]) allBtns[correct].classList.add("correct");
       feedback.style.color = "var(--danger)";
-      feedback.innerHTML = "❌ محاولة جيدة! الصح مظلل باللون الأخضر." + exp;
+      feedback.innerHTML = "❌ إجابة غير صحيحة! الصحيح باللون الأخضر." + exp;
     }
 
     document.getElementById("nextQBox").innerHTML =
-      '<button type="button" class="btn" style="margin-top:6px;" onclick="nextGameQuestion()">' +
+      '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' +
       (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") +
       "</button>";
   }
 
-  function nextGameQuestion() {
+  function nextTopicQuestion() {
     qIndex += 1;
-    renderGameQuestion();
+    renderTopicQuestion();
   }
 
   function escapeHtml(str) {
@@ -1250,11 +1333,11 @@
     isFlipped = false;
     autoSequenceActive = true;
     document.getElementById("startBtn").disabled = true;
-    setStatus("🧠 جاري إعداد البطاقات وتحدي الأسئلة...");
+    setStatus("🧠 جاري إعداد البطاقات ولعبة الأسئلة...");
 
     var prompt =
       "أنت معلم تفاعلي بأسلوب Knowunity لطالب في المرحلة الثانوية (" + mode + ").\n" +
-      "أنشئ 4 بطاقات مذاكرة منظمة و3 أسئلة تحدي تفاعلية ممتعة.\n" +
+      "أنشئ 4 بطاقات مذاكرة منظمة و5 أسئلة لعبة متنوعة مبنية مباشرة على نفس الموضوع (تشمل اختيار من متعدد، صح أو خطأ، وإكمال فكرة).\n" +
       "التزم بقواعد JSON الصارمة: استخدم علامات اقتباس مزدوجة فقط في أسماء الحقول والنصوص، وتجنب الفواصل الزائدة.\n" +
       "أرجع JSON حصراً بالشكل التالي:\n" +
       '{\n' +
@@ -1273,7 +1356,8 @@
       '  ],\n' +
       '  "questions": [\n' +
       '    {\n' +
-      '      "question": "سؤال تحدي سريع",\n' +
+      '      "typeBadge": "اختيار من متعدد",\n' +
+      '      "question": "سؤال مبني على الموضوع",\n' +
       '      "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],\n' +
       '      "answerIndex": 0,\n' +
       '      "explanation": "توضيح سريع"\n' +
@@ -1320,7 +1404,7 @@
 
       cardsData = parsed.cards;
       document.getElementById("topicBadge").textContent = parsed.topic || topicInput || "الدرس الحالي";
-      startGameQuiz(parsed.questions || []);
+      startTopicGame(parsed.questions || []);
 
       setStatus("🔊 جاري الشرح وعرض البطاقات...");
       for (var i = 0; i < cardsData.length; i++) {
@@ -1329,7 +1413,7 @@
         await showCard(i, true);
       }
       if (autoSequenceActive) {
-        setStatus("✅ اكتمل الشرح! ابدأ تحدي الأسئلة بالأسفل.");
+        setStatus("✅ اكتمل الشرح! ابدأ اللعبة بالأسفل.");
       }
     } catch (err) {
       setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
