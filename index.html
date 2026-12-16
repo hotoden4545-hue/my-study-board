@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مذاكرتي — لعبة وصوت رجالي</title>
+  <title>مذاكرتي — رسم حيّ وصوت فوري</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -271,6 +271,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .nav-btn {
@@ -330,7 +331,7 @@
     canvas {
       display: block;
       width: 100%;
-      height: 205px;
+      height: 235px;
     }
 
     .flash-card {
@@ -533,8 +534,11 @@
 
     <div class="board-box">
       <div class="board-label">
-        <span>🎨 مخطط السبورة المنظم</span>
-        <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة الاستماع</button>
+        <span>✍️ السبورة الحية (رسم يدوي متسلسل)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة الاستماع</button>
+          <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="resumeFromCurrentCard()">▶️ استكمال الشرح</button>
+        </div>
       </div>
       <canvas id="studyBoard"></canvas>
     </div>
@@ -544,15 +548,15 @@
         <div class="card-top-row">
           <span class="card-tag">جاهز للبدء</span>
         </div>
-        <h2 class="card-title">بطاقات شرح + صوت رجالي + لعبة مبنية على الموضوع</h2>
+        <h2 class="card-title">رسم حيّ متتابع + صوت رجالي + لعبة مبنية على الموضوع</h2>
         <p class="card-summary">
-          ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، وابدأ الشرح ثم ادخل التحدي المبني على نفس الدرس لتجمع النقاط وتختبر فهمك.
+          ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح وشاهد الرسم خطوة بخطوة على السبورة مع صوت رجالي واضح، ويمكنك تغيير الصوت في أي لحظة بدون تعليق.
         </p>
         <div class="bullets-box">
           <ul>
-            <li>واجهة منظمة تخفي النصوص الطويلة وتعرض الخلاصة ومخطط السبورة.</li>
-            <li>صوت قراءة رجالي واضح عبر Gemini TTS مع بديل صوتي تلقائي.</li>
-            <li>لعبة أسئلة مؤقتة مبنية على نفس الموضوع مع مكافأة سرعة وسلسلة إجابات.</li>
+            <li>رسم تدريجي بقلم حيّ يرسم الفكرة الرئيسية ثم الأسهم والنقاط بالتسلسل.</li>
+            <li>تبديل فوري للصوت أثناء الشرح دون توقف أو تعليق الصفحة.</li>
+            <li>لعبة أسئلة مؤقتة مبنية على نفس الموضوع في الأسفل.</li>
           </ul>
         </div>
       </div>
@@ -585,8 +589,8 @@
       <option value="تحدي سريع وأسئلة ذكية">تحدي سريع وأسئلة ذكية</option>
     </select>
 
-    <label>4. صوت المعلم (صوت رجالي):</label>
-    <select id="maleVoiceSelect">
+    <label>4. صوت المعلم (صوت رجالي — قابل للتغيير أثناء الشرح):</label>
+    <select id="maleVoiceSelect" onchange="onVoiceChanged()">
       <option value="Puck" selected>صوت رجالي واضح (Puck)</option>
       <option value="Charon">صوت رجالي عميق (Charon)</option>
       <option value="browser-male">صوت المتصفح (احتياطي)</option>
@@ -595,7 +599,7 @@
 
     <button type="button" class="btn" id="startBtn" onclick="startStudy()">▶️ ابدأ الشرح واللعبة</button>
     <div class="controls-row">
-      <button type="button" class="btn btn-ghost" onclick="stopAudio()">⏹️ إيقاف الصوت</button>
+      <button type="button" class="btn btn-ghost" onclick="stopAllPlayback()">⏹️ إيقاف الصوت</button>
       <button type="button" class="btn btn-ghost" onclick="resetStage()">🧹 تفريغ</button>
     </div>
     <div class="status" id="statusMsg">جاهز!</div>
@@ -614,7 +618,12 @@
   var gameQuestions = [];
   var currentIndex = 0;
   var isFlipped = false;
-  var autoSequenceActive = false;
+
+  // رمز جلسة التشغيل لإلغاء أي صوت أو رسم قديم فوراً عند التغيير
+  var playbackToken = 0;
+  var activeAbortController = null;
+  var activeAudioResolver = null;
+  var activeAnimFrameId = null;
 
   var qIndex = 0;
   var xpScore = 0;
@@ -630,9 +639,9 @@
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(rect.width || 600, 320);
-    canvas.height = 205;
+    canvas.height = 235;
     if (cardsData.length) {
-      drawCardDiagram(cardsData[currentIndex], currentIndex, 1);
+      renderHandDrawnBoard(cardsData[currentIndex], currentIndex, 1, false);
     } else {
       drawWelcomeBoard();
     }
@@ -748,6 +757,61 @@
     }
   }
 
+  // إيقاف فوري لأي صوت أو طلب شبكة أو رسم جاري بدون تعليق
+  function stopAllPlayback(keepStatus) {
+    playbackToken += 1;
+
+    if (activeAnimFrameId) {
+      cancelAnimationFrame(activeAnimFrameId);
+      activeAnimFrameId = null;
+    }
+
+    if (activeAbortController) {
+      try { activeAbortController.abort(); } catch (e) {}
+      activeAbortController = null;
+    }
+
+    try {
+      var player = document.getElementById("aiAudioPlayer");
+      if (player) {
+        player.pause();
+        player.onended = null;
+        player.onerror = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+
+    if (activeAudioResolver) {
+      var resFn = activeAudioResolver;
+      activeAudioResolver = null;
+      resFn();
+    }
+
+    document.getElementById("startBtn").disabled = false;
+    if (!keepStatus) setStatus("⏹️ تم إيقاف الصوت.");
+  }
+
+  // عند تغيير الصوت في منتصف الشرح: يوقف القديم فوراً ويكمل بالصوت الجديد
+  function onVoiceChanged() {
+    if (!cardsData.length) return;
+    stopAllPlayback(true);
+    var choice = document.getElementById("maleVoiceSelect").value;
+    if (choice === "off") {
+      setStatus("🔇 تم كتم الصوت.");
+      return;
+    }
+    setStatus("🔄 تم التبديل للصوت الجديد واستكمال الشرح...");
+    runCardSequenceFrom(currentIndex);
+  }
+
+  function resumeFromCurrentCard() {
+    if (!cardsData.length) return;
+    stopAllPlayback(true);
+    runCardSequenceFrom(currentIndex);
+  }
+
   function drawWelcomeBoard() {
     if (!ctx) return;
     var isDark = document.body.classList.contains("dark");
@@ -755,16 +819,86 @@
     ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     ctx.font = "bold 14px Tahoma, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("مخطط الفكرة والنقاط الرئيسية سيظهر هنا أثناء الشرح", canvas.width / 2, canvas.height / 2);
+    ctx.fillText("✍️ ستبدأ السبورة بالرسم التلقائي خطوة بخطوة عند بدء الشرح", canvas.width / 2, canvas.height / 2);
   }
 
-  function drawCardDiagram(card, idx, progress) {
+  // رسم خط يدوي جزئي مع إحداثيات رأس القلم
+  function strokeLineProgress(x1, y1, x2, y2, t) {
+    var curX = x1 + (x2 - x1) * t;
+    var curY = y1 + (y2 - y1) * t;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(curX, curY);
+    ctx.stroke();
+    return { x: curX, y: curY };
+  }
+
+  // رسم إطار مستطيل كأنه يُخطّط بالقلم ضلعاً بعد ضلع
+  function strokeHandRect(x, y, w, h, progress) {
+    var p = Math.max(0, Math.min(progress, 1));
+    var pen = { x: x + w, y: y };
+    ctx.beginPath();
+    ctx.moveTo(x + w, y);
+
+    if (p <= 0.25) {
+      var t1 = p / 0.25;
+      pen.x = x + w - w * t1;
+      pen.y = y;
+      ctx.lineTo(pen.x, pen.y);
+    } else if (p <= 0.5) {
+      var t2 = (p - 0.25) / 0.25;
+      ctx.lineTo(x, y);
+      pen.x = x;
+      pen.y = y + h * t2;
+      ctx.lineTo(pen.x, pen.y);
+    } else if (p <= 0.75) {
+      var t3 = (p - 0.5) / 0.25;
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + h);
+      pen.x = x + w * t3;
+      pen.y = y + h;
+      ctx.lineTo(pen.x, pen.y);
+    } else {
+      var t4 = (p - 0.75) / 0.25;
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x + w, y + h);
+      pen.x = x + w;
+      pen.y = y + h - h * t4;
+      ctx.lineTo(pen.x, pen.y);
+    }
+    ctx.stroke();
+    return pen;
+  }
+
+  // رسم رأس القلم المتحرك على السبورة
+  function drawPenCursor(penX, penY, isDark) {
+    ctx.save();
+    ctx.translate(penX, penY);
+    ctx.rotate(-Math.PI / 5);
+
+    // جسم القلم
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(0, -4, 26, 8);
+    ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(0, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // رسم المخطط بالتسلسل كأن شخصاً يرسمه أمامك
+  function renderHandDrawnBoard(card, idx, overallProgress, showPen) {
     if (!ctx || !card) return;
     var isDark = document.body.classList.contains("dark");
     var w = canvas.width;
     var h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
+    // نقاط خلفية خفيفة للسبورة
     ctx.fillStyle = isDark ? "#1e293b" : "#e2e8f0";
     for (var gx = 20; gx < w; gx += 24) {
       for (var gy = 20; gy < h; gy += 24) {
@@ -772,89 +906,132 @@
       }
     }
 
-    var centerX = w * 0.72;
-    var centerY = h / 2;
+    var primaryStroke = isDark ? "#818cf8" : "#4f46e5";
     var points = Array.isArray(card.keyPoints) && card.keyPoints.length ? card.keyPoints.slice(0, 3) : ["نقطة أساسية"];
 
+    var hubW = Math.min(205, w * 0.33);
+    var hubH = 68;
+    var hubX = w * 0.75 - hubW / 2;
+    var hubY = h / 2 - hubH / 2;
+    var penPos = null;
+
+    // المرحلة 1 (0 -> 0.25): رسم صندوق الفكرة الرئيسية وكتابة عنوانها
+    var stage1 = Math.min(overallProgress / 0.25, 1);
+    ctx.save();
+    ctx.strokeStyle = primaryStroke;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    if (stage1 < 1) {
+      penPos = strokeHandRect(hubX, hubY, hubW, hubH, stage1);
+    } else {
+      ctx.fillStyle = isDark ? "#312e81" : "#eef2ff";
+      ctx.beginPath();
+      ctx.roundRect(hubX, hubY, hubW, hubH, 12);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (stage1 > 0.35) {
+      var titleStr = (idx + 1) + ". " + String(card.title || "").slice(0, 24);
+      var visibleChars = Math.max(1, Math.floor(titleStr.length * Math.min((stage1 - 0.35) / 0.65, 1)));
+      ctx.fillStyle = isDark ? "#ffffff" : "#1e1b4b";
+      ctx.font = "bold 13.5px Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(titleStr.slice(0, visibleChars), hubX + hubW / 2, hubY + hubH / 2 + 5, hubW - 16);
+    }
+    ctx.restore();
+
+    // المرحلة 2 (0.25 -> 1.0): رسم كل سهم وصندوق نقطة واحدة تلو الأخرى
+    var remaining = Math.max(0, overallProgress - 0.25) / 0.75;
+    var perItem = 1 / points.length;
+
     points.forEach(function (pt, i) {
-      var targetX = w * 0.28;
-      var targetY = 42 + i * 60;
-      var curX = centerX + (targetX - centerX) * progress;
-      var curY = centerY + (targetY - centerY) * progress;
+      var itemStart = i * perItem;
+      if (remaining <= itemStart) return;
+
+      var localT = Math.min((remaining - itemStart) / perItem, 1);
+      var boxW = Math.min(265, w * 0.44);
+      var boxH = 42;
+      var targetX = w * 0.28 - boxW / 2;
+      var targetY = 26 + i * 68;
+
+      var lineStartX = hubX;
+      var lineStartY = hubY + hubH / 2;
+      var lineEndX = targetX + boxW;
+      var lineEndY = targetY + boxH / 2;
 
       ctx.save();
-      ctx.strokeStyle = isDark ? "#7c6ff7" : "#5b4cf5";
+      ctx.strokeStyle = primaryStroke;
       ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(centerX - 75, centerY);
-      ctx.lineTo(curX + 95, curY);
-      ctx.stroke();
+      ctx.lineCap = "round";
 
-      if (progress > 0.45) {
-        ctx.globalAlpha = Math.min((progress - 0.45) / 0.55, 1);
-        var boxW = Math.min(250, w * 0.42);
-        var boxH = 40;
-        ctx.fillStyle = isDark ? "#1e293b" : "#eef2ff";
-        ctx.strokeStyle = isDark ? "#4f46e5" : "#c7d2fe";
-        ctx.lineWidth = 1.5;
+      // أول 40% من وقت النقطة لرسم السهم، و60% لرسم الصندوق والكتابة
+      if (localT <= 0.4) {
+        var arrowT = localT / 0.4;
+        penPos = strokeLineProgress(lineStartX, lineStartY, lineEndX, lineEndY, arrowT);
+      } else {
+        strokeLineProgress(lineStartX, lineStartY, lineEndX, lineEndY, 1);
+        // رأس السهم
         ctx.beginPath();
-        ctx.roundRect(targetX - boxW / 2, targetY - boxH / 2, boxW, boxH, 10);
-        ctx.fill();
+        ctx.moveTo(lineEndX, lineEndY);
+        ctx.lineTo(lineEndX + 8, lineEndY - 5);
+        ctx.moveTo(lineEndX, lineEndY);
+        ctx.lineTo(lineEndX + 8, lineEndY + 5);
         ctx.stroke();
 
-        ctx.fillStyle = isDark ? "#f1f5f9" : "#1e1b4b";
-        ctx.font = "12px Tahoma, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(String(pt).slice(0, 38), targetX, targetY + 4, boxW - 16);
+        var boxT = (localT - 0.4) / 0.6;
+        if (boxT < 1) {
+          penPos = strokeHandRect(targetX, targetY, boxW, boxH, boxT);
+        } else {
+          ctx.fillStyle = isDark ? "#1e293b" : "#f8fafc";
+          ctx.beginPath();
+          ctx.roundRect(targetX, targetY, boxW, boxH, 10);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        if (boxT > 0.25) {
+          var fullPt = String(pt).slice(0, 40);
+          var charsCount = Math.max(1, Math.floor(fullPt.length * Math.min((boxT - 0.25) / 0.75, 1)));
+          ctx.fillStyle = isDark ? "#f1f5f9" : "#0f172a";
+          ctx.font = "12.5px Tahoma, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(fullPt.slice(0, charsCount), targetX + boxW / 2, targetY + 25, boxW - 16);
+        }
       }
       ctx.restore();
     });
 
-    ctx.save();
-    var hubW = Math.min(200, w * 0.32);
-    var hubH = 64;
-    ctx.fillStyle = isDark ? "#6d5dfc" : "#5b4cf5";
-    ctx.beginPath();
-    ctx.roundRect(centerX - hubW / 2, centerY - hubH / 2, hubW, hubH, 14);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px Tahoma, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText((idx + 1) + ". " + String(card.title || "").slice(0, 24), centerX, centerY + 5, hubW - 18);
-    ctx.restore();
+    if (showPen && penPos && overallProgress < 1) {
+      drawPenCursor(penPos.x, penPos.y, isDark);
+    }
   }
 
-  function animateDiagram(card, idx) {
+  function animateHandDrawing(card, idx, myToken) {
     return new Promise(function (resolve) {
       var start = performance.now();
-      var duration = 420;
+      var duration = 2600; // رسم متأنٍّ وواضح كأنه شخص يرسم أمامك
       function step(now) {
+        if (myToken !== playbackToken) {
+          resolve();
+          return;
+        }
         var t = Math.min((now - start) / duration, 1);
-        var ease = 1 - Math.pow(1 - t, 3);
-        drawCardDiagram(card, idx, ease);
-        if (t < 1) requestAnimationFrame(step);
-        else resolve();
+        renderHandDrawnBoard(card, idx, t, true);
+        if (t < 1) {
+          activeAnimFrameId = requestAnimationFrame(step);
+        } else {
+          activeAnimFrameId = null;
+          renderHandDrawnBoard(card, idx, 1, false);
+          resolve();
+        }
       }
-      requestAnimationFrame(step);
+      activeAnimFrameId = requestAnimationFrame(step);
     });
   }
 
-  function stopAudio() {
-    autoSequenceActive = false;
-    try {
-      var player = document.getElementById("aiAudioPlayer");
-      if (player) {
-        player.pause();
-        player.currentTime = 0;
-      }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    } catch (e) {}
-    setStatus("⏹️ تم إيقاف الصوت.");
-  }
-
   function resetStage() {
-    stopAudio();
+    stopAllPlayback(true);
     if (timerInterval) clearInterval(timerInterval);
     cardsData = [];
     gameQuestions = [];
@@ -869,6 +1046,7 @@
     document.getElementById("cardCounter").textContent = "0 / 0";
     document.getElementById("topicBadge").textContent = "اختر درساً للبدء";
     document.getElementById("narrationText").textContent = "تم تفريغ الشاشة.";
+    setStatus("جاهز!");
     drawWelcomeBoard();
   }
 
@@ -886,9 +1064,9 @@
       btn.className = "tab-chip" + (idx === currentIndex ? " active" : "");
       btn.textContent = (idx + 1) + ". " + (c.title || "بطاقة");
       btn.onclick = function () {
-        autoSequenceActive = false;
+        stopAllPlayback(true);
         isFlipped = false;
-        showCard(idx, true);
+        showCard(idx, true, playbackToken);
       };
       bar.appendChild(btn);
     });
@@ -896,23 +1074,23 @@
 
   function flipCurrentCard() {
     isFlipped = !isFlipped;
-    showCard(currentIndex, false);
+    renderCardHtmlOnly(currentIndex);
   }
 
   function prevCard() {
-    autoSequenceActive = false;
+    stopAllPlayback(true);
     isFlipped = false;
-    showCard(currentIndex - 1, true);
+    showCard(currentIndex - 1, true, playbackToken);
   }
 
   function nextCard() {
-    autoSequenceActive = false;
+    stopAllPlayback(true);
     isFlipped = false;
-    showCard(currentIndex + 1, true);
+    showCard(currentIndex + 1, true, playbackToken);
   }
 
-  function showCard(index, shouldSpeak) {
-    if (!cardsData.length) return Promise.resolve();
+  function renderCardHtmlOnly(index) {
+    if (!cardsData.length) return;
     currentIndex = Math.max(0, Math.min(index, cardsData.length - 1));
     var card = cardsData[currentIndex];
 
@@ -956,21 +1134,40 @@
 
     var speechText = card.speech || card.summary || "";
     document.getElementById("narrationText").textContent = "🔊 " + speechText;
+  }
 
-    var animPromise = animateDiagram(card, currentIndex);
+  function showCard(index, shouldSpeak, myToken) {
+    if (!cardsData.length) return Promise.resolve();
+    renderCardHtmlOnly(index);
+    var card = cardsData[currentIndex];
+    var speechText = card.speech || card.summary || "";
     var voiceChoice = document.getElementById("maleVoiceSelect").value;
 
+    var drawPromise = animateHandDrawing(card, currentIndex, myToken);
     if (shouldSpeak && voiceChoice !== "off") {
-      return Promise.all([animPromise, playMaleVoice(speechText, voiceChoice)]);
+      return Promise.all([drawPromise, playMaleVoice(speechText, voiceChoice, myToken)]);
     }
-    return animPromise;
+    return drawPromise;
+  }
+
+  async function runCardSequenceFrom(startIdx) {
+    var myToken = playbackToken;
+    for (var i = startIdx; i < cardsData.length; i++) {
+      if (myToken !== playbackToken) return;
+      isFlipped = false;
+      await showCard(i, true, myToken);
+    }
+    if (myToken === playbackToken) {
+      setStatus("✅ اكتمل الشرح! ابدأ اللعبة بالأسفل.");
+    }
   }
 
   function replayCurrentVoice() {
     if (!cardsData.length) return;
+    stopAllPlayback(true);
     var card = cardsData[currentIndex];
     var voiceChoice = document.getElementById("maleVoiceSelect").value;
-    playMaleVoice(card.speech || card.summary || "", voiceChoice === "off" ? "Puck" : voiceChoice);
+    playMaleVoice(card.speech || card.summary || "", voiceChoice === "off" ? "Puck" : voiceChoice, playbackToken);
   }
 
   function pcmBase64ToWavBlob(base64Str, sampleRate) {
@@ -1012,7 +1209,7 @@
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  async function requestMaleGeminiTts(text, apiKey, voiceName, ttsModel) {
+  async function requestMaleGeminiTts(text, apiKey, voiceName, ttsModel, signal) {
     var ttsUrl =
       "https://generativelanguage.googleapis.com/v1beta/models/" +
       encodeURIComponent(ttsModel) +
@@ -1021,6 +1218,7 @@
 
     var res = await fetch(ttsUrl, {
       method: "POST",
+      signal: signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: "اقرأ هذا الشرح بصوت معلم رجالي عربي واضح ومريح:\n" + text }] }],
@@ -1068,8 +1266,8 @@
     return new Blob([bytes], { type: inlineData.mimeType });
   }
 
-  async function playMaleVoice(text, voiceChoice) {
-    if (!text || voiceChoice === "off") return Promise.resolve();
+  async function playMaleVoice(text, voiceChoice, myToken) {
+    if (!text || voiceChoice === "off" || myToken !== playbackToken) return Promise.resolve();
 
     var apiKey = "";
     try {
@@ -1082,23 +1280,33 @@
 
       for (var v = 0; v < voicesToTry.length; v++) {
         for (var m = 0; m < modelsToTry.length; m++) {
+          if (myToken !== playbackToken) return Promise.resolve();
           try {
-            setStatus("🎙️ جاري توليد الصوت الرجالي (" + voicesToTry[v] + ")...");
-            var blob = await requestMaleGeminiTts(text, apiKey, voicesToTry[v], modelsToTry[m]);
-            setStatus("🔊 جاري تشغيل الشرح بصوت رجالي...");
-            return await playAudioBlob(blob);
+            activeAbortController = new AbortController();
+            setStatus("🎙️ جاري تحضير الصوت الرجالي (" + voicesToTry[v] + ")...");
+            var blob = await requestMaleGeminiTts(text, apiKey, voicesToTry[v], modelsToTry[m], activeAbortController.signal);
+            activeAbortController = null;
+            if (myToken !== playbackToken) return Promise.resolve();
+            setStatus("🔊 جاري الشرح بصوت رجالي...");
+            return await playAudioBlob(blob, myToken);
           } catch (err) {
-            console.warn("Male TTS fallback:", voicesToTry[v], modelsToTry[m], err.message);
+            activeAbortController = null;
+            if (err && err.name === "AbortError") return Promise.resolve();
           }
         }
       }
     }
 
-    return speakBrowserMaleFallback(text);
+    if (myToken !== playbackToken) return Promise.resolve();
+    return speakBrowserMaleFallback(text, myToken);
   }
 
-  function playAudioBlob(blob) {
+  function playAudioBlob(blob, myToken) {
     return new Promise(function (resolve) {
+      if (myToken !== playbackToken) {
+        resolve();
+        return;
+      }
       try {
         if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = URL.createObjectURL(blob);
@@ -1106,14 +1314,21 @@
         var player = document.getElementById("aiAudioPlayer");
         player.style.display = "inline-block";
         player.src = currentAudioUrl;
-        player.onended = function () { resolve(); };
-        player.onerror = function () { resolve(); };
+
+        var done = function () {
+          activeAudioResolver = null;
+          resolve();
+        };
+        activeAudioResolver = done;
+
+        player.onended = done;
+        player.onerror = done;
 
         var playPromise = player.play();
         if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch(function () {
-            setStatus("▶️ اضغط زر التشغيل في الشريط الأسود بالأسفل لسماع الصوت.");
-            resolve();
+            setStatus("▶️ اضغط تشغيل في الشريط الأسود بالأسفل لسماع الصوت.");
+            done();
           });
         }
       } catch (e) {
@@ -1122,8 +1337,12 @@
     });
   }
 
-  function speakBrowserMaleFallback(text) {
+  function speakBrowserMaleFallback(text, myToken) {
     return new Promise(function (resolve) {
+      if (myToken !== playbackToken) {
+        resolve();
+        return;
+      }
       try {
         if (!("speechSynthesis" in window)) {
           resolve();
@@ -1141,8 +1360,14 @@
         u.lang = maleVoice && maleVoice.lang ? maleVoice.lang : "ar-SA";
         u.pitch = 0.85;
         u.rate = 0.96;
-        u.onend = function () { resolve(); };
-        u.onerror = function () { resolve(); };
+
+        var done = function () {
+          activeAudioResolver = null;
+          resolve();
+        };
+        activeAudioResolver = done;
+        u.onend = done;
+        u.onerror = done;
         window.speechSynthesis.speak(u);
       } catch (e) {
         resolve();
@@ -1150,7 +1375,7 @@
     });
   }
 
-  // لعبة الأسئلة المبنية على نفس الموضوع مع عدّاد زمني ومكافآت
+  // لعبة الأسئلة المبنية على نفس الموضوع
   function startTopicGame(questions) {
     gameQuestions = Array.isArray(questions) ? questions : [];
     qIndex = 0;
@@ -1329,9 +1554,9 @@
       localStorage.setItem("gemini_study_model", model);
     } catch (e) {}
 
-    stopAudio();
+    stopAllPlayback(true);
+    var myToken = playbackToken;
     isFlipped = false;
-    autoSequenceActive = true;
     document.getElementById("startBtn").disabled = true;
     setStatus("🧠 جاري إعداد البطاقات ولعبة الأسئلة...");
 
@@ -1405,21 +1630,14 @@
       cardsData = parsed.cards;
       document.getElementById("topicBadge").textContent = parsed.topic || topicInput || "الدرس الحالي";
       startTopicGame(parsed.questions || []);
+      document.getElementById("startBtn").disabled = false;
 
-      setStatus("🔊 جاري الشرح وعرض البطاقات...");
-      for (var i = 0; i < cardsData.length; i++) {
-        if (!autoSequenceActive) break;
-        isFlipped = false;
-        await showCard(i, true);
-      }
-      if (autoSequenceActive) {
-        setStatus("✅ اكتمل الشرح! ابدأ اللعبة بالأسفل.");
+      if (myToken === playbackToken) {
+        await runCardSequenceFrom(0);
       }
     } catch (err) {
-      setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
-    } finally {
       document.getElementById("startBtn").disabled = false;
-      autoSequenceActive = false;
+      setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
     }
   }
 </script>
