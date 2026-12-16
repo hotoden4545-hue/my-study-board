@@ -588,7 +588,7 @@
           </p>
           <div class="bullets-box">
             <ul>
-              <li>توليد أسرع للبطاقات والأسئلة مع تبديل تلقائي بين النماذج عند الازدحام.</li>
+              <li>توليد أسرع للبطاقات والأسئلة مع تبديل تلقائي بين النماذج المتاحة.</li>
               <li>فصل كامل بين قسم الشرح وقسم اللعبة حتى تذاكر ثم تختبر نفسك براحة.</li>
               <li>رسم متتابع بالقلم على السبورة مع صوت رجالي قابل للتبديل في أي وقت.</li>
             </ul>
@@ -618,7 +618,7 @@
     <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
 
     <label>2. عنوان / موضوع الدرس (بدون عرض نص طويل):</label>
-    <input type="text" class="topic-input" id="topicInput" placeholder="مثال: المقارنة بين 4 عوالم حيوانية..." />
+    <input type="text" class="topic-input" id="topicInput" placeholder="مثال: ملخص الأحياء وعلم البيئة..." />
 
     <button type="button" class="btn-ghost nav-btn" style="width:100%;" onclick="toggleTextBox()">📄 إظهار / إخفاء نص الدرس</button>
     <div id="textDrawer" class="hidden-box">
@@ -678,6 +678,17 @@
   var canvas = document.getElementById("studyBoard");
   var ctx = canvas ? canvas.getContext("2d") : null;
 
+  function sanitizeModelName(name) {
+    var m = String(name || "").trim();
+    if (!m || /2\.0-flash|2\.5-flash/i.test(m)) {
+      return "gemini-3.5-flash-lite";
+    }
+    if (/3\.8-flash-lite/i.test(m)) {
+      return "gemini-3.8-flash";
+    }
+    return m;
+  }
+
   function resizeBoard() {
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
@@ -697,11 +708,9 @@
     try {
       savedModel = localStorage.getItem("gemini_study_model") || "";
     } catch (e) {}
-    if (!savedModel || /2\.0-flash/i.test(savedModel)) {
-      savedModel = "gemini-3.8-flash";
-      try { localStorage.setItem("gemini_study_model", savedModel); } catch (e) {}
-    }
-    document.getElementById("modelInput").value = savedModel;
+    var clean = sanitizeModelName(savedModel);
+    try { localStorage.setItem("gemini_study_model", clean); } catch (e) {}
+    document.getElementById("modelInput").value = clean;
   }
 
   window.addEventListener("DOMContentLoaded", function () {
@@ -762,8 +771,7 @@
 
   function saveSettings() {
     var key = document.getElementById("apiKeyInput").value.trim();
-    var rawModel = document.getElementById("modelInput").value.trim();
-    var model = (!rawModel || /2\.0-flash/i.test(rawModel)) ? "gemini-3.8-flash" : rawModel;
+    var model = sanitizeModelName(document.getElementById("modelInput").value);
     document.getElementById("modelInput").value = model;
     if (!key) {
       alert("الرجاء إدخال مفتاح API أولاً.");
@@ -1604,12 +1612,12 @@
   }
 
   async function generateLessonWithFallback(preferredModel, apiKey, prompt) {
-    var cleanPreferred = (!preferredModel || /2\.0-flash/i.test(preferredModel)) ? "gemini-3.8-flash" : preferredModel;
+    var cleanPreferred = sanitizeModelName(preferredModel);
     var candidates = [
       cleanPreferred,
-      "gemini-3.8-flash",
       "gemini-3.5-flash-lite",
-      "gemini-2.5-flash"
+      "gemini-3.8-flash",
+      "gemini-3-flash-preview"
     ].filter(function (item, index, arr) {
       return item && arr.indexOf(item) === index;
     });
@@ -1618,56 +1626,47 @@
 
     for (var i = 0; i < candidates.length; i++) {
       var m = candidates[i];
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          if (i > 0 || attempt > 0) {
-            setStatus("⚡ جاري التجربة عبر (" + m + ")...");
-          }
-          var url =
-            "https://generativelanguage.googleapis.com/v1beta/models/" +
-            encodeURIComponent(m) +
-            ":generateContent?key=" +
-            encodeURIComponent(apiKey);
+      try {
+        setStatus("⚡ جاري التوليد السريع عبر (" + m + ")...");
+        var url =
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(m) +
+          ":generateContent?key=" +
+          encodeURIComponent(apiKey);
 
-          var res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.4
-              }
-            })
-          });
-
-          var data = await res.json();
-          if (!res.ok || data.error) {
-            var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-            var isRetryable = /high demand|overloaded|quota|unavailable|no longer available|404|429|503/i.test(errMsg);
-            lastError = new Error(errMsg);
-            if (isRetryable && attempt === 0) {
-              await new Promise(function (r) { setTimeout(r, 500); });
-              continue;
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.4
             }
-            break;
-          }
+          })
+        });
 
-          var raw =
-            (data &&
-              data.candidates &&
-              data.candidates[0] &&
-              data.candidates[0].content &&
-              data.candidates[0].content.parts &&
-              data.candidates[0].content.parts[0] &&
-              data.candidates[0].content.parts[0].text) || "{}";
-
-          try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
-          document.getElementById("modelInput").value = m;
-          return { parsed: safeParseJson(raw), usedModel: m };
-        } catch (e) {
-          lastError = e;
+        var data = await res.json();
+        if (!res.ok || data.error) {
+          var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+          lastError = new Error(m + ": " + errMsg);
+          continue;
         }
+
+        var raw =
+          (data &&
+            data.candidates &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].text) || "{}";
+
+        try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
+        document.getElementById("modelInput").value = m;
+        return { parsed: safeParseJson(raw), usedModel: m };
+      } catch (e) {
+        lastError = e;
       }
     }
 
@@ -1683,8 +1682,9 @@
     } catch (e) {}
 
     var apiKey = document.getElementById("apiKeyInput").value.trim() || storedKey;
-    var rawModel = document.getElementById("modelInput").value.trim() || storedModel;
-    var model = (!rawModel || /2\.0-flash/i.test(rawModel)) ? "gemini-3.8-flash" : rawModel;
+    var model = sanitizeModelName(document.getElementById("modelInput").value || storedModel);
+    document.getElementById("modelInput").value = model;
+
     var topicInput = document.getElementById("topicInput").value.trim();
     var hiddenText = document.getElementById("lessonText").value.trim();
     var mode = document.getElementById("studyMode").value;
