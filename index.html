@@ -375,7 +375,7 @@
     .card-summary {
       margin: 0;
       font-size: 1.05rem;
-      line-height: 1.75;
+      line-height: 1.8;
     }
 
     .bullets-box {
@@ -392,6 +392,15 @@
       flex-direction: column;
       gap: 8px;
       font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .example-box {
+      background-color: var(--primary-soft);
+      border-right: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.98rem;
       line-height: 1.65;
     }
 
@@ -558,7 +567,7 @@
           <div class="card-top-row">
             <span class="card-tag">جاهز للبدء</span>
           </div>
-          <h2 class="card-title">إعداد أسرع + صوت ثابت بدون تبديل + لعبة مستقلة</h2>
+          <h2 class="card-title">شرح مفصل وبطيء كمعلم + أمثلة + لعبة مستقلة</h2>
           <p class="card-summary">
             ارفع صورة أو ملف <strong>Word</strong> أو <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح؛ وبعدها انتقل إلى تبويب <strong>🎮 اللعبة (اختبر نفسك)</strong>.
           </p>
@@ -603,8 +612,9 @@
 
     <label>3. نمط المذاكرة:</label>
     <select id="studyMode">
+      <option value="شرح مفصل وبطيء كمعلم مع أمثلة واضحة وسؤال في النهاية" selected>شرح مفصل وبطيء كمعلم + أمثلة</option>
       <option value="بطاقات شرح مبسطة مع أمثلة">بطاقات شرح + أمثلة</option>
-      <option value="ملخص مركز للاختبار مع نقاط مهمة" selected>ملخص مركز للاختبار</option>
+      <option value="ملخص مركز للاختبار مع نقاط مهمة">ملخص مركز للاختبار</option>
       <option value="تحدي سريع وأسئلة ذكية">تحدي سريع وأسئلة ذكية</option>
     </select>
 
@@ -844,7 +854,7 @@
     var choice = document.getElementById("maleVoiceSelect").value;
     if (choice === "off") return setStatus("🔇 تم كتم الصوت.");
     setStatus("🔄 تم تثبيت الصوت الجديد (" + choice + ")...");
-    playMaleVoice(cardsData[currentIndex].speech || cardsData[currentIndex].summary || "", choice, playbackToken);
+    playMaleVoice(buildTeacherSpeech(cardsData[currentIndex], currentIndex), choice, playbackToken);
   }
 
   function drawWelcomeBoard() {
@@ -881,7 +891,6 @@
     ctx.restore();
   }
 
-  // رسم شجري رأسي من فوق إلى تحت متزامن مع نقاط الشرح
   function renderVerticalBoard(card, idx, overallProgress, showPen) {
     if (!ctx || !card) return;
     var isDark = document.body.classList.contains("dark");
@@ -969,10 +978,15 @@
     else if (overallProgress >= 1) document.getElementById("activeStepLabel").textContent = "اكتمل الرسم";
   }
 
+  function isSlowTeacherMode() {
+    var mode = document.getElementById("studyMode").value || "";
+    return /بطيء|مفصل|معلم/i.test(mode);
+  }
+
   function animateHandDrawing(card, idx, myToken) {
     return new Promise(function (resolve) {
       var start = performance.now();
-      var duration = 3400;
+      var duration = isSlowTeacherMode() ? 6800 : 3400;
       function step(now) {
         if (myToken !== playbackToken) return resolve();
         var t = Math.min((now - start) / duration, 1);
@@ -982,6 +996,23 @@
       }
       activeAnimFrameId = requestAnimationFrame(step);
     });
+  }
+
+  function buildTeacherSpeech(card, index) {
+    var slow = isSlowTeacherMode();
+    var parts = [];
+    parts.push("حياك الله يا بطل. اليوم نشرح: " + (card.title || "") + ".");
+    if (card.summary) parts.push(card.summary + ".");
+    if (Array.isArray(card.keyPoints) && card.keyPoints.length) {
+      card.keyPoints.forEach(function (pt, i) {
+        parts.push("النقطة " + (i + 1) + ": " + pt + (slow ? "... خذ وقتك في فهمها." : "."));
+      });
+    }
+    if (card.example) parts.push("مثال توضيحي: " + card.example + ".");
+    if (index === cardsData.length - 1) {
+      parts.push("انتهينا من شرح الدرس. قل لي: هل في شيء ما فهمته حتى نعيد شرحه معاً؟");
+    }
+    return parts.join(" ");
   }
 
   function resetStage() {
@@ -1032,27 +1063,31 @@
     var bulletsHtml = points.length
       ? '<div class="bullets-box"><ul>' + points.map(function (pt) { return "<li>" + escapeHtml(pt) + "</li>"; }).join("") + "</ul></div>"
       : "";
+    var exampleHtml = card.example ? '<div class="example-box">📌 <strong>مثال:</strong> ' + escapeHtml(card.example) + "</div>" : "";
     var tipHtml = card.tip ? '<div class="tip-box">💡 <strong>تنبيه للمذاكرة:</strong> ' + escapeHtml(card.tip) + "</div>" : "";
+    var endQuestionHtml = currentIndex === cardsData.length - 1
+      ? '<div class="tip-box">🙋‍♂️ <strong>سؤال المعلم:</strong> هل في شيء ما فهمته في هذا الدرس؟ إذا في نقطة غامضة، اكتبها أو اختر البطاقة وأعد الشرح.</div>'
+      : "";
     var recallPrompt = card.recallQuestion || ("ما الفكرة الأهم في: " + (card.title || "هذا الجزء") + "؟");
     var recallAnswer = card.recallAnswer || (card.summary || "");
 
     var bodyContent = isFlipped
       ? '<span class="card-tag">وجه التذكر النشط</span><h2 class="card-title">' + escapeHtml(recallPrompt) + '</h2><p class="card-summary"><strong>الإجابة:</strong> ' + escapeHtml(recallAnswer) + '</p>' + bulletsHtml
-      : '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + '</span><h2 class="card-title">' + escapeHtml(card.title || "") + '</h2><p class="card-summary">' + escapeHtml(card.summary || "") + '</p>' + bulletsHtml + tipHtml;
+      : '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + '</span><h2 class="card-title">' + escapeHtml(card.title || "") + '</h2><p class="card-summary">' + escapeHtml(card.summary || "") + '</p>' + bulletsHtml + exampleHtml + tipHtml + endQuestionHtml;
 
     document.getElementById("cardContainer").innerHTML =
       '<div class="flash-card"><div class="card-top-row"><button type="button" class="nav-btn" onclick="flipCurrentCard()">🔄 ' +
       (isFlipped ? "العودة للشرح" : "اقلب البطاقة (سؤال تذكر)") +
       '</button><button type="button" class="nav-btn" onclick="switchViewMode(\'game\')">🎮 اختبر نفسك في اللعبة</button></div>' + bodyContent + "</div>";
 
-    document.getElementById("narrationText").textContent = "🔊 " + (card.speech || card.summary || "");
+    document.getElementById("narrationText").textContent = "🔊 " + buildTeacherSpeech(card, currentIndex);
   }
 
   function showCard(index, shouldSpeak, myToken) {
     if (!cardsData.length) return Promise.resolve();
     renderCardHtmlOnly(index);
     var card = cardsData[currentIndex];
-    var speechText = card.speech || card.summary || "";
+    var speechText = buildTeacherSpeech(card, currentIndex);
     var voiceChoice = document.getElementById("maleVoiceSelect").value;
     var drawPromise = animateHandDrawing(card, currentIndex, myToken);
     if (shouldSpeak && voiceChoice !== "off" && activeViewMode === "explain") {
@@ -1069,7 +1104,7 @@
       await showCard(i, true, myToken);
     }
     if (myToken === playbackToken) {
-      setStatus("✅ اكتمل الشرح! اضغط (🎮 اللعبة) بالأعلى لاختبار نفسك.");
+      setStatus("✅ اكتمل الشرح! هل في شيء ما فهمته؟ يمكنك إعادة الشرح أو الانتقال إلى (🎮 اللعبة).");
     }
   }
 
@@ -1087,12 +1122,15 @@
 
   async function requestMaleGeminiTts(text, apiKey, voiceName, ttsModel, signal) {
     var ttsUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(ttsModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    var paceInstruction = isSlowTeacherMode()
+      ? "اقرأ ببطء شديد وهدوء ووضوح كمعلم يشرح لطالب، مع وقفات قصيرة بين الجمل:\n"
+      : "اقرأ هذا الشرح بصوت معلم رجالي عربي واضح ومريح:\n";
     var res = await fetch(ttsUrl, {
       method: "POST",
       signal: signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: "اقرأ هذا الشرح بصوت معلم رجالي عربي واضح ومريح:\n" + text }] }],
+        contents: [{ parts: [{ text: paceInstruction + text }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } } } }
       })
     });
@@ -1146,6 +1184,7 @@
         var player = document.getElementById("aiAudioPlayer");
         player.style.display = "inline-block";
         player.src = currentAudioUrl;
+        player.playbackRate = isSlowTeacherMode() ? 0.88 : 1.0;
         var done = function () { activeAudioResolver = null; resolve(); };
         activeAudioResolver = done;
         player.onended = done; player.onerror = done;
@@ -1161,7 +1200,9 @@
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = "ar-SA"; u.pitch = 0.85; u.rate = 0.95;
+        u.lang = "ar-SA";
+        u.pitch = 0.85;
+        u.rate = isSlowTeacherMode() ? 0.78 : 0.95;
         var done = function () { activeAudioResolver = null; resolve(); };
         activeAudioResolver = done;
         u.onend = done; u.onerror = done;
@@ -1301,9 +1342,9 @@
     setStatus("⚡ جاري إعداد الشرح واللعبة بسرعة...");
 
     var prompt =
-      "أنت معلم ثانوي (" + mode + "). أنشئ 4 بطاقات شرح مختصرة و5 أسئلة لعبة مبنية مباشرة على الدرس.\n" +
+      "أنت معلم ثانوي ودود وصبور (" + mode + "). اشرح بالتفصيل بأسلوب معلم، واجعل في كل بطاقة مثالاً واقعياً واضحاً، وفي آخر بطاقة اسأل الطالب بوضوح: هل في شيء ما فهمته؟ أنشئ 4 بطاقات شرح و5 أسئلة لعبة مبنية مباشرة على الدرس.\n" +
       "JSON فقط بدون أي نص إضافي:\n" +
-      '{"topic":"عنوان مختصر","cards":[{"tag":"فكرة","title":"عنوان قصير","summary":"شرح واضح ومباشر","keyPoints":["نقطة 1","نقطة 2","نقطة 3"],"tip":"تنبيه سريع","recallQuestion":"سؤال تذكر","recallAnswer":"إجابة مختصرة","speech":"شرح صوتي واضح"}],"questions":[{"typeBadge":"اختبر نفسك","question":"سؤال على الدرس","options":["أ","ب","ج","د"],"answerIndex":0,"explanation":"سبب الإجابة"}]}\n\n' +
+      '{"topic":"عنوان مختصر","cards":[{"tag":"فكرة","title":"عنوان قصير","summary":"شرح مفصل وواضح كمعلم","keyPoints":["نقطة 1","نقطة 2","نقطة 3"],"example":"مثال عملي واضح","tip":"تنبيه سريع","recallQuestion":"سؤال تذكر","recallAnswer":"إجابة مختصرة","speech":"شرح صوتي بطيء وواضح"}],"questions":[{"typeBadge":"اختبر نفسك","question":"سؤال على الدرس","options":["أ","ب","ج","د"],"answerIndex":0,"explanation":"سبب الإجابة"}]}\n\n' +
       "المحتوى:\n" + sourceContent.slice(0, 4200);
 
     try {
