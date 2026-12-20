@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مذاكرتي — شرح سريع ولعبة منفصلة</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <style>
     :root {
       --primary: #5b4cf5;
@@ -44,7 +45,7 @@
 
     * {
       box-sizing: border-box;
-      font-family: "Segoe UI", Tahoma, sans-serif;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
     }
 
     body {
@@ -83,7 +84,7 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.12rem;
     }
 
     .api-box {
@@ -156,7 +157,7 @@
 
     label {
       font-weight: bold;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       color: var(--muted);
     }
 
@@ -168,7 +169,7 @@
       padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 11px;
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       background-color: var(--card-alt);
       color: var(--text);
     }
@@ -190,7 +191,7 @@
       border-radius: 11px;
       font-weight: bold;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
     }
 
     .btn:hover {
@@ -218,7 +219,7 @@
     }
 
     .status {
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       color: var(--primary);
       font-weight: bold;
       word-break: break-word;
@@ -248,7 +249,7 @@
       font-weight: bold;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.94rem;
     }
 
     .mode-switch {
@@ -267,7 +268,7 @@
       padding: 7px 14px;
       border-radius: 9px;
       font-weight: bold;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
 
@@ -288,7 +289,7 @@
       border: 1px solid var(--border);
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: bold;
     }
 
@@ -309,29 +310,6 @@
       font-weight: bold;
     }
 
-    .tabs-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background-color: var(--card-alt);
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .tab-chip.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
     .board-box {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -340,8 +318,8 @@
     }
 
     .board-label {
-      padding: 7px 14px;
-      font-size: 0.82rem;
+      padding: 8px 14px;
+      font-size: 0.88rem;
       font-weight: bold;
       color: var(--muted);
       background-color: var(--card-alt);
@@ -356,7 +334,7 @@
     canvas {
       display: block;
       width: 100%;
-      height: 225px;
+      height: 360px;
     }
 
     .flash-card {
@@ -383,20 +361,21 @@
       background-color: var(--primary-soft);
       color: var(--primary);
       font-weight: bold;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       padding: 4px 10px;
       border-radius: 8px;
     }
 
     .card-title {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: 1.38rem;
+      font-weight: 800;
     }
 
     .card-summary {
       margin: 0;
-      font-size: 0.98rem;
-      line-height: 1.7;
+      font-size: 1.05rem;
+      line-height: 1.75;
     }
 
     .bullets-box {
@@ -411,8 +390,9 @@
       padding-right: 18px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      line-height: 1.6;
+      gap: 8px;
+      font-size: 1.02rem;
+      line-height: 1.65;
     }
 
     .tip-box {
@@ -420,7 +400,7 @@
       border-right: 4px solid #f59e0b;
       border-radius: 10px;
       padding: 11px 15px;
-      font-size: 0.9rem;
+      font-size: 0.96rem;
       line-height: 1.6;
       color: var(--tip-text);
     }
@@ -449,7 +429,7 @@
       padding: 4px 12px;
       border-radius: 999px;
       font-weight: bold;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
 
     .progress-track {
@@ -487,7 +467,7 @@
       background-color: var(--card);
       color: var(--text);
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.98rem;
       font-weight: 600;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
@@ -515,8 +495,8 @@
       color: #f8fafc;
       border-radius: 12px;
       padding: 12px 16px;
-      font-size: 0.94rem;
-      line-height: 1.6;
+      font-size: 1rem;
+      line-height: 1.65;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -557,22 +537,18 @@
     </div>
 
     <div id="explainSection" style="display:flex;flex-direction:column;gap:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div class="tabs-bar" id="tabsBar"></div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;">
         <div class="nav-btns">
           <button type="button" class="nav-btn" onclick="prevCard()">→ السابق</button>
-          <span id="cardCounter" style="font-size:0.85rem;font-weight:bold;">0 / 0</span>
+          <span id="cardCounter" style="font-size:0.9rem;font-weight:bold;">0 / 0</span>
           <button type="button" class="nav-btn" onclick="nextCard()">التالي ←</button>
         </div>
       </div>
 
       <div class="board-box">
         <div class="board-label">
-          <span>✍️ السبورة الحية (رسم يدوي متسلسل)</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="replayCurrentVoice()">🔊 إعادة الاستماع</button>
-            <button type="button" class="nav-btn" style="padding:3px 9px;font-size:0.78rem;" onclick="resumeFromCurrentCard()">▶️ استكمال الشرح</button>
-          </div>
+          <span>✍️ السبورة الحية (رسم رأسي متزامن مع الشرح)</span>
+          <span id="activeStepLabel" style="color:var(--primary);">جاهز</span>
         </div>
         <canvas id="studyBoard"></canvas>
       </div>
@@ -584,12 +560,12 @@
           </div>
           <h2 class="card-title">إعداد أسرع + صوت ثابت بدون تبديل + لعبة مستقلة</h2>
           <p class="card-summary">
-            ارفع ملف <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح؛ وبعدها انتقل إلى تبويب <strong>🎮 اللعبة (اختبر نفسك)</strong> لتختبر فهمك بأسلوب لعبة.
+            ارفع صورة أو ملف <strong>Word</strong> أو <strong>PDF</strong> أو <strong>TXT</strong> أو اكتب عنوان الدرس فقط، ثم ابدأ الشرح؛ وبعدها انتقل إلى تبويب <strong>🎮 اللعبة (اختبر نفسك)</strong>.
           </p>
           <div class="bullets-box">
             <ul>
-              <li>توليد أسرع للبطاقات والأسئلة مع تبديل تلقائي بين النماذج المتاحة.</li>
-              <li>ثبات الصوت المختار وعدم الرجوع للصوت الروبوتي تلقائياً.</li>
+              <li>رسم رأسي من الأعلى للأسفل يتزامن مع كل نقطة يذكرها المعلم.</li>
+              <li>ثبات الصوت المختار وعدم الرجوع التلقائي للصوت الروبوتي.</li>
               <li>فصل كامل بين قسم الشرح وقسم اللعبة.</li>
             </ul>
           </div>
@@ -614,8 +590,8 @@
   </section>
 
   <aside class="panel">
-    <label>1. ملف الدرس (PDF أو TXT):</label>
-    <input type="file" id="fileInput" accept=".pdf,.txt" onchange="handleFileUpload(event)" />
+    <label>1. ملف الدرس (صور، Word، PDF، TXT):</label>
+    <input type="file" id="fileInput" accept="image/*,.docx,.doc,.pdf,.txt" onchange="handleFileUpload(event)" />
 
     <label>2. عنوان / موضوع الدرس (بدون عرض نص طويل):</label>
     <input type="text" class="topic-input" id="topicInput" placeholder="مثال: ملخص الأحياء وعلم البيئة..." />
@@ -662,6 +638,8 @@
   var currentIndex = 0;
   var isFlipped = false;
   var activeViewMode = "explain";
+  var uploadedImageBase64 = null;
+  var uploadedImageMime = null;
 
   var playbackToken = 0;
   var activeAbortController = null;
@@ -680,22 +658,18 @@
 
   function sanitizeModelName(name) {
     var m = String(name || "").trim();
-    if (!m || /2\.0-flash|2\.5-flash/i.test(m)) {
-      return "gemini-3.5-flash-lite";
-    }
-    if (/3\.8-flash-lite/i.test(m)) {
-      return "gemini-3.8-flash";
-    }
+    if (!m || /2\.0-flash|2\.5-flash/i.test(m)) return "gemini-3.5-flash-lite";
+    if (/3\.8-flash-lite/i.test(m)) return "gemini-3.8-flash";
     return m;
   }
 
   function resizeBoard() {
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width || 600, 320);
-    canvas.height = 225;
+    canvas.width = Math.max(rect.width || 650, 340);
+    canvas.height = 360;
     if (cardsData.length) {
-      renderHandDrawnBoard(cardsData[currentIndex], currentIndex, 1, false);
+      renderVerticalBoard(cardsData[currentIndex], currentIndex, 1, false);
     } else {
       drawWelcomeBoard();
     }
@@ -705,9 +679,7 @@
 
   function initModelField() {
     var savedModel = "";
-    try {
-      savedModel = localStorage.getItem("gemini_study_model") || "";
-    } catch (e) {}
+    try { savedModel = localStorage.getItem("gemini_study_model") || ""; } catch (e) {}
     var clean = sanitizeModelName(savedModel);
     try { localStorage.setItem("gemini_study_model", clean); } catch (e) {}
     document.getElementById("modelInput").value = clean;
@@ -715,8 +687,7 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     try {
-      var savedTheme = localStorage.getItem("study_theme");
-      if (savedTheme === "dark") {
+      if (localStorage.getItem("study_theme") === "dark") {
         document.body.classList.add("dark");
         document.getElementById("themeBtn").textContent = "☀️ الوضع الفاتح";
       }
@@ -740,27 +711,21 @@
       gameSec.style.display = "flex";
       tabExplain.classList.remove("active");
       tabGame.classList.add("active");
-      if (gameQuestions.length) {
-        renderTopicQuestion();
-      }
+      if (gameQuestions.length) renderTopicQuestion();
     } else {
       if (timerInterval) clearInterval(timerInterval);
       explainSec.style.display = "flex";
       gameSec.style.display = "none";
       tabExplain.classList.add("active");
       tabGame.classList.remove("active");
-      setTimeout(function () {
-        resizeBoard();
-      }, 20);
+      setTimeout(resizeBoard, 20);
     }
   }
 
   function toggleTheme() {
     var isDark = document.body.classList.toggle("dark");
     document.getElementById("themeBtn").textContent = isDark ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
-    try {
-      localStorage.setItem("study_theme", isDark ? "dark" : "light");
-    } catch (e) {}
+    try { localStorage.setItem("study_theme", isDark ? "dark" : "light"); } catch (e) {}
     resizeBoard();
   }
 
@@ -773,10 +738,7 @@
     var key = document.getElementById("apiKeyInput").value.trim();
     var model = sanitizeModelName(document.getElementById("modelInput").value);
     document.getElementById("modelInput").value = model;
-    if (!key) {
-      alert("الرجاء إدخال مفتاح API أولاً.");
-      return;
-    }
+    if (!key) return alert("الرجاء إدخال مفتاح API أولاً.");
     try {
       localStorage.setItem("gemini_study_key", key);
       localStorage.setItem("gemini_study_model", model);
@@ -799,12 +761,29 @@
   async function handleFileUpload(event) {
     var file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
-    setStatus("⏳ جاري تجهيز الملف بسرعة...");
+    uploadedImageBase64 = null;
+    uploadedImageMime = null;
+    setStatus("⏳ جاري تجهيز الملف...");
     try {
       if (!document.getElementById("topicInput").value.trim()) {
-        document.getElementById("topicInput").value = file.name.replace(/\.(pdf|txt)$/i, "");
+        document.getElementById("topicInput").value = file.name.replace(/\.[^.]+$/, "");
       }
-      if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+      if (file.type && file.type.startsWith("image/")) {
+        var dataUrl = await new Promise(function (resolve, reject) {
+          var r = new FileReader();
+          r.onload = function () { resolve(r.result); };
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        uploadedImageBase64 = String(dataUrl).split(",")[1];
+        uploadedImageMime = file.type;
+        setStatus("✅ تم تجهيز الصورة للشرح.");
+      } else if (/\.docx$/i.test(file.name) && window.mammoth) {
+        var wBuf = await file.arrayBuffer();
+        var wRes = await mammoth.extractRawText({ arrayBuffer: wBuf });
+        document.getElementById("lessonText").value = cleanArabicSpacing(wRes.value || "");
+        setStatus("✅ تم تجهيز ملف Word.");
+      } else if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
         var buffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
         var fullText = "";
@@ -823,21 +802,17 @@
         setStatus("✅ تم تجهيز الملف النصي.");
       }
     } catch (e) {
-      setStatus("❌ تعذر قراءة الملف. جرّب كتابة عنوان الدرس.");
+      setStatus("❌ تعذر قراءة الملف؛ جرّب تحويله إلى DOCX أو صورة.");
     }
   }
 
   function safeParseJson(rawText) {
-    var cleaned = String(rawText || "")
-      .replace(/```json|```/gi, "")
-      .trim();
-
+    var cleaned = String(rawText || "").replace(/```json|```/gi, "").trim();
     var firstBrace = cleaned.indexOf("{");
     var lastBrace = cleaned.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
       cleaned = cleaned.slice(firstBrace, lastBrace + 1);
     }
-
     try {
       return JSON.parse(cleaned);
     } catch (err1) {
@@ -851,35 +826,14 @@
 
   function stopAllPlayback(keepStatus) {
     playbackToken += 1;
-
-    if (activeAnimFrameId) {
-      cancelAnimationFrame(activeAnimFrameId);
-      activeAnimFrameId = null;
-    }
-
-    if (activeAbortController) {
-      try { activeAbortController.abort(); } catch (e) {}
-      activeAbortController = null;
-    }
-
+    if (activeAnimFrameId) { cancelAnimationFrame(activeAnimFrameId); activeAnimFrameId = null; }
+    if (activeAbortController) { try { activeAbortController.abort(); } catch (e) {} activeAbortController = null; }
     try {
       var player = document.getElementById("aiAudioPlayer");
-      if (player) {
-        player.pause();
-        player.onended = null;
-        player.onerror = null;
-      }
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if (player) { player.pause(); player.onended = null; player.onerror = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     } catch (e) {}
-
-    if (activeAudioResolver) {
-      var resFn = activeAudioResolver;
-      activeAudioResolver = null;
-      resFn();
-    }
-
+    if (activeAudioResolver) { var resFn = activeAudioResolver; activeAudioResolver = null; resFn(); }
     document.getElementById("startBtn").disabled = false;
     if (!keepStatus) setStatus("⏹️ تم إيقاف الصوت.");
   }
@@ -888,29 +842,19 @@
     if (!cardsData.length || activeViewMode !== "explain") return;
     stopAllPlayback(true);
     var choice = document.getElementById("maleVoiceSelect").value;
-    if (choice === "off") {
-      setStatus("🔇 تم كتم الصوت.");
-      return;
-    }
+    if (choice === "off") return setStatus("🔇 تم كتم الصوت.");
     setStatus("🔄 تم تثبيت الصوت الجديد (" + choice + ")...");
     playMaleVoice(cardsData[currentIndex].speech || cardsData[currentIndex].summary || "", choice, playbackToken);
-  }
-
-  function resumeFromCurrentCard() {
-    if (!cardsData.length) return;
-    switchViewMode("explain");
-    stopAllPlayback(true);
-    runCardSequenceFrom(currentIndex);
   }
 
   function drawWelcomeBoard() {
     if (!ctx) return;
     var isDark = document.body.classList.contains("dark");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
-    ctx.font = "bold 14px Tahoma, sans-serif";
+    ctx.fillStyle = isDark ? "#cbd5e1" : "#475569";
+    ctx.font = "700 18px Cairo, Tahoma, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("✍️ ستبدأ السبورة بالرسم التلقائي خطوة بخطوة عند بدء الشرح", canvas.width / 2, canvas.height / 2);
+    ctx.fillText("✍️ سيبدأ المعلم بالرسم من الأعلى للأسفل مع كل نقطة", canvas.width / 2, canvas.height / 2);
   }
 
   function strokeLineProgress(x1, y1, x2, y2, t) {
@@ -923,60 +867,22 @@
     return { x: curX, y: curY };
   }
 
-  function strokeHandRect(x, y, w, h, progress) {
-    var p = Math.max(0, Math.min(progress, 1));
-    var pen = { x: x + w, y: y };
-    ctx.beginPath();
-    ctx.moveTo(x + w, y);
-
-    if (p <= 0.25) {
-      var t1 = p / 0.25;
-      pen.x = x + w - w * t1;
-      pen.y = y;
-      ctx.lineTo(pen.x, pen.y);
-    } else if (p <= 0.5) {
-      var t2 = (p - 0.25) / 0.25;
-      ctx.lineTo(x, y);
-      pen.x = x;
-      pen.y = y + h * t2;
-      ctx.lineTo(pen.x, pen.y);
-    } else if (p <= 0.75) {
-      var t3 = (p - 0.5) / 0.25;
-      ctx.lineTo(x, y);
-      ctx.lineTo(x, y + h);
-      pen.x = x + w * t3;
-      pen.y = y + h;
-      ctx.lineTo(pen.x, pen.y);
-    } else {
-      var t4 = (p - 0.75) / 0.25;
-      ctx.lineTo(x, y);
-      ctx.lineTo(x, y + h);
-      ctx.lineTo(x + w, y + h);
-      pen.x = x + w;
-      pen.y = y + h - h * t4;
-      ctx.lineTo(pen.x, pen.y);
-    }
-    ctx.stroke();
-    return pen;
-  }
-
   function drawPenCursor(penX, penY, isDark) {
     ctx.save();
     ctx.translate(penX, penY);
-    ctx.rotate(-Math.PI / 5);
+    ctx.rotate(-Math.PI / 6);
     ctx.fillStyle = "#f59e0b";
-    ctx.fillRect(0, -4, 24, 7.5);
-    ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
+    ctx.fillRect(0, -4, 28, 8);
+    ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
     ctx.beginPath();
-    ctx.moveTo(0, -4);
-    ctx.lineTo(-8, 0);
-    ctx.lineTo(0, 4);
+    ctx.moveTo(0, -4); ctx.lineTo(-10, 0); ctx.lineTo(0, 4);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   }
 
-  function renderHandDrawnBoard(card, idx, overallProgress, showPen) {
+  // رسم شجري رأسي من فوق إلى تحت متزامن مع نقاط الشرح
+  function renderVerticalBoard(card, idx, overallProgress, showPen) {
     if (!ctx || !card) return;
     var isDark = document.body.classList.contains("dark");
     var w = canvas.width;
@@ -984,127 +890,95 @@
     ctx.clearRect(0, 0, w, h);
 
     ctx.fillStyle = isDark ? "#1e293b" : "#e2e8f0";
-    for (var gx = 20; gx < w; gx += 24) {
-      for (var gy = 20; gy < h; gy += 24) {
+    for (var gx = 24; gx < w; gx += 28) {
+      for (var gy = 24; gy < h; gy += 28) {
         ctx.fillRect(gx, gy, 1.5, 1.5);
       }
     }
 
-    var primaryStroke = isDark ? "#818cf8" : "#4f46e5";
-    var points = Array.isArray(card.keyPoints) && card.keyPoints.length ? card.keyPoints.slice(0, 3) : ["نقطة أساسية"];
+    var stroke = isDark ? "#818cf8" : "#4f46e5";
+    var points = (Array.isArray(card.keyPoints) && card.keyPoints.length ? card.keyPoints : ["نقطة أساسية"]).slice(0, 3);
 
-    var hubW = Math.min(205, w * 0.33);
-    var hubH = 66;
-    var hubX = w * 0.75 - hubW / 2;
-    var hubY = h / 2 - hubH / 2;
-    var penPos = null;
+    var topW = Math.min(w - 60, 480);
+    var topH = 56;
+    var topX = (w - topW) / 2;
+    var topY = 18;
+    var pen = null;
 
-    var stage1 = Math.min(overallProgress / 0.25, 1);
+    var pTop = Math.min(overallProgress / 0.22, 1);
     ctx.save();
-    ctx.strokeStyle = primaryStroke;
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = "round";
-    if (stage1 < 1) {
-      penPos = strokeHandRect(hubX, hubY, hubW, hubH, stage1);
-    } else {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(topX, topY, topW * pTop, topH, 12);
+    ctx.stroke();
+    if (pTop >= 1) {
       ctx.fillStyle = isDark ? "#312e81" : "#eef2ff";
-      ctx.beginPath();
-      ctx.roundRect(hubX, hubY, hubW, hubH, 12);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    if (stage1 > 0.35) {
-      var titleStr = (idx + 1) + ". " + String(card.title || "").slice(0, 24);
-      var visibleChars = Math.max(1, Math.floor(titleStr.length * Math.min((stage1 - 0.35) / 0.65, 1)));
-      ctx.fillStyle = isDark ? "#ffffff" : "#1e1b4b";
-      ctx.font = "bold 13.5px Tahoma, sans-serif";
+      ctx.beginPath(); ctx.roundRect(topX, topY, topW, topH, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isDark ? "#ffffff" : "#0f172a";
+      ctx.font = "800 17px Cairo, Tahoma, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(titleStr.slice(0, visibleChars), hubX + hubW / 2, hubY + hubH / 2 + 5, hubW - 16);
+      ctx.fillText((idx + 1) + ". " + (card.title || ""), w / 2, topY + 35, topW - 24);
+      document.getElementById("activeStepLabel").textContent = "الفكرة الرئيسية";
+    } else {
+      pen = { x: topX + topW * pTop, y: topY + topH / 2 };
     }
     ctx.restore();
 
-    var remaining = Math.max(0, overallProgress - 0.25) / 0.75;
-    var perItem = 1 / points.length;
+    var rem = Math.max(0, overallProgress - 0.22) / 0.78;
+    var stepSpan = 1 / points.length;
+    var startY = topY + topH + 34;
+    var rowGap = Math.max(68, Math.floor((h - startY - 16) / points.length));
 
     points.forEach(function (pt, i) {
-      var itemStart = i * perItem;
-      if (remaining <= itemStart) return;
-
-      var localT = Math.min((remaining - itemStart) / perItem, 1);
-      var boxW = Math.min(265, w * 0.44);
-      var boxH = 40;
-      var targetX = w * 0.28 - boxW / 2;
-      var targetY = 24 + i * 65;
-
-      var lineStartX = hubX;
-      var lineStartY = hubY + hubH / 2;
-      var lineEndX = targetX + boxW;
-      var lineEndY = targetY + boxH / 2;
+      var s0 = i * stepSpan;
+      if (rem <= s0) return;
+      var local = Math.min((rem - s0) / stepSpan, 1);
+      var rowY = startY + i * rowGap;
+      var boxW = Math.min(w - 70, 580);
+      var boxH = 46;
+      var boxX = (w - boxW) / 2;
 
       ctx.save();
-      ctx.strokeStyle = primaryStroke;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = "round";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.6;
 
-      if (localT <= 0.4) {
-        var arrowT = localT / 0.4;
-        penPos = strokeLineProgress(lineStartX, lineStartY, lineEndX, lineEndY, arrowT);
-      } else {
-        strokeLineProgress(lineStartX, lineStartY, lineEndX, lineEndY, 1);
-        ctx.beginPath();
-        ctx.moveTo(lineEndX, lineEndY);
-        ctx.lineTo(lineEndX + 8, lineEndY - 5);
-        ctx.moveTo(lineEndX, lineEndY);
-        ctx.lineTo(lineEndX + 8, lineEndY + 5);
-        ctx.stroke();
+      var lineT = Math.min(local / 0.35, 1);
+      var parentY = i === 0 ? topY + topH : startY + (i - 1) * rowGap + boxH;
+      pen = strokeLineProgress(w / 2, parentY, w / 2, rowY, lineT);
 
-        var boxT = (localT - 0.4) / 0.6;
+      if (local > 0.35) {
+        var boxT = (local - 0.35) / 0.65;
+        ctx.fillStyle = isDark ? "#1e293b" : "#f8fafc";
+        ctx.beginPath(); ctx.roundRect(boxX, rowY, boxW, boxH, 10); ctx.fill(); ctx.stroke();
+        var str = "• " + String(pt);
+        var chars = Math.max(1, Math.floor(str.length * Math.min(boxT, 1)));
+        ctx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+        ctx.font = "700 15.5px Cairo, Tahoma, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(str.slice(0, chars), w / 2, rowY + 29, boxW - 20);
+        pen = { x: boxX + boxW * boxT, y: rowY + boxH / 2 };
         if (boxT < 1) {
-          penPos = strokeHandRect(targetX, targetY, boxW, boxH, boxT);
-        } else {
-          ctx.fillStyle = isDark ? "#1e293b" : "#f8fafc";
-          ctx.beginPath();
-          ctx.roundRect(targetX, targetY, boxW, boxH, 10);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        if (boxT > 0.25) {
-          var fullPt = String(pt).slice(0, 40);
-          var charsCount = Math.max(1, Math.floor(fullPt.length * Math.min((boxT - 0.25) / 0.75, 1)));
-          ctx.fillStyle = isDark ? "#f1f5f9" : "#0f172a";
-          ctx.font = "12.5px Tahoma, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(fullPt.slice(0, charsCount), targetX + boxW / 2, targetY + 24, boxW - 16);
+          document.getElementById("activeStepLabel").textContent = "شرح النقطة " + (i + 1);
         }
       }
       ctx.restore();
     });
 
-    if (showPen && penPos && overallProgress < 1) {
-      drawPenCursor(penPos.x, penPos.y, isDark);
-    }
+    if (showPen && pen && overallProgress < 1) drawPenCursor(pen.x, pen.y, isDark);
+    else if (overallProgress >= 1) document.getElementById("activeStepLabel").textContent = "اكتمل الرسم";
   }
 
   function animateHandDrawing(card, idx, myToken) {
     return new Promise(function (resolve) {
       var start = performance.now();
-      var duration = 1450;
+      var duration = 3400;
       function step(now) {
-        if (myToken !== playbackToken) {
-          resolve();
-          return;
-        }
+        if (myToken !== playbackToken) return resolve();
         var t = Math.min((now - start) / duration, 1);
-        renderHandDrawnBoard(card, idx, t, true);
-        if (t < 1) {
-          activeAnimFrameId = requestAnimationFrame(step);
-        } else {
-          activeAnimFrameId = null;
-          renderHandDrawnBoard(card, idx, 1, false);
-          resolve();
-        }
+        renderVerticalBoard(card, idx, t, true);
+        if (t < 1) activeAnimFrameId = requestAnimationFrame(step);
+        else { activeAnimFrameId = null; renderVerticalBoard(card, idx, 1, false); resolve(); }
       }
       activeAnimFrameId = requestAnimationFrame(step);
     });
@@ -1113,15 +987,9 @@
   function resetStage() {
     stopAllPlayback(true);
     if (timerInterval) clearInterval(timerInterval);
-    cardsData = [];
-    gameQuestions = [];
-    currentIndex = 0;
-    isFlipped = false;
-    qIndex = 0;
-    xpScore = 0;
-    streakCount = 0;
+    cardsData = []; gameQuestions = []; currentIndex = 0; isFlipped = false;
+    qIndex = 0; xpScore = 0; streakCount = 0;
     updateGameBadges();
-    document.getElementById("tabsBar").innerHTML = "";
     document.getElementById("quizContainer").innerHTML =
       '<div class="game-quiz-card"><h3 style="margin:0;">🎮 لعبة اختبار الفهم</h3><p style="margin:0;color:var(--muted);">ابدأ درساً جديداً لتوليد أسئلة اللعبة.</p></div>';
     document.getElementById("cardCounter").textContent = "0 / 0";
@@ -1135,23 +1003,6 @@
   function updateGameBadges() {
     document.getElementById("xpBadge").textContent = "⚡ النقاط: " + xpScore;
     document.getElementById("streakBadge").textContent = "🔥 السلسلة: " + streakCount;
-  }
-
-  function renderTabs() {
-    var bar = document.getElementById("tabsBar");
-    bar.innerHTML = "";
-    cardsData.forEach(function (c, idx) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tab-chip" + (idx === currentIndex ? " active" : "");
-      btn.textContent = (idx + 1) + ". " + (c.title || "بطاقة");
-      btn.onclick = function () {
-        stopAllPlayback(true);
-        isFlipped = false;
-        showCard(idx, true, playbackToken);
-      };
-      bar.appendChild(btn);
-    });
   }
 
   function flipCurrentCard() {
@@ -1175,48 +1026,26 @@
     if (!cardsData.length) return;
     currentIndex = Math.max(0, Math.min(index, cardsData.length - 1));
     var card = cardsData[currentIndex];
-
     document.getElementById("cardCounter").textContent = (currentIndex + 1) + " / " + cardsData.length;
-    renderTabs();
 
     var points = Array.isArray(card.keyPoints) ? card.keyPoints : [];
     var bulletsHtml = points.length
-      ? '<div class="bullets-box"><ul>' +
-        points.map(function (pt) { return "<li>" + escapeHtml(pt) + "</li>"; }).join("") +
-        "</ul></div>"
+      ? '<div class="bullets-box"><ul>' + points.map(function (pt) { return "<li>" + escapeHtml(pt) + "</li>"; }).join("") + "</ul></div>"
       : "";
-
-    var tipHtml = card.tip
-      ? '<div class="tip-box">💡 <strong>تنبيه للمذاكرة:</strong> ' + escapeHtml(card.tip) + "</div>"
-      : "";
-
+    var tipHtml = card.tip ? '<div class="tip-box">💡 <strong>تنبيه للمذاكرة:</strong> ' + escapeHtml(card.tip) + "</div>" : "";
     var recallPrompt = card.recallQuestion || ("ما الفكرة الأهم في: " + (card.title || "هذا الجزء") + "؟");
     var recallAnswer = card.recallAnswer || (card.summary || "");
 
     var bodyContent = isFlipped
-      ? '<span class="card-tag">وجه التذكر النشط</span>' +
-        '<h2 class="card-title">' + escapeHtml(recallPrompt) + "</h2>" +
-        '<p class="card-summary"><strong>الإجابة:</strong> ' + escapeHtml(recallAnswer) + "</p>" +
-        bulletsHtml
-      : '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + "</span>" +
-        '<h2 class="card-title">' + escapeHtml(card.title || "") + "</h2>" +
-        '<p class="card-summary">' + escapeHtml(card.summary || "") + "</p>" +
-        bulletsHtml +
-        tipHtml;
+      ? '<span class="card-tag">وجه التذكر النشط</span><h2 class="card-title">' + escapeHtml(recallPrompt) + '</h2><p class="card-summary"><strong>الإجابة:</strong> ' + escapeHtml(recallAnswer) + '</p>' + bulletsHtml
+      : '<span class="card-tag">' + escapeHtml(card.tag || "فكرة رئيسية") + '</span><h2 class="card-title">' + escapeHtml(card.title || "") + '</h2><p class="card-summary">' + escapeHtml(card.summary || "") + '</p>' + bulletsHtml + tipHtml;
 
     document.getElementById("cardContainer").innerHTML =
-      '<div class="flash-card">' +
-      '<div class="card-top-row">' +
-      '<button type="button" class="nav-btn" onclick="flipCurrentCard()">🔄 ' +
+      '<div class="flash-card"><div class="card-top-row"><button type="button" class="nav-btn" onclick="flipCurrentCard()">🔄 ' +
       (isFlipped ? "العودة للشرح" : "اقلب البطاقة (سؤال تذكر)") +
-      "</button>" +
-      '<button type="button" class="nav-btn" onclick="switchViewMode(\'game\')">🎮 اختبر نفسك في اللعبة</button>' +
-      "</div>" +
-      bodyContent +
-      "</div>";
+      '</button><button type="button" class="nav-btn" onclick="switchViewMode(\'game\')">🎮 اختبر نفسك في اللعبة</button></div>' + bodyContent + "</div>";
 
-    var speechText = card.speech || card.summary || "";
-    document.getElementById("narrationText").textContent = "🔊 " + speechText;
+    document.getElementById("narrationText").textContent = "🔊 " + (card.speech || card.summary || "");
   }
 
   function showCard(index, shouldSpeak, myToken) {
@@ -1225,7 +1054,6 @@
     var card = cardsData[currentIndex];
     var speechText = card.speech || card.summary || "";
     var voiceChoice = document.getElementById("maleVoiceSelect").value;
-
     var drawPromise = animateHandDrawing(card, currentIndex, myToken);
     if (shouldSpeak && voiceChoice !== "off" && activeViewMode === "explain") {
       return Promise.all([drawPromise, playMaleVoice(speechText, voiceChoice, myToken)]);
@@ -1241,135 +1069,53 @@
       await showCard(i, true, myToken);
     }
     if (myToken === playbackToken) {
-      setStatus("✅ اكتمل الشرح! اضغط (🎮 اللعبة) بالأسفل أو بالأعلى لاختبار نفسك.");
+      setStatus("✅ اكتمل الشرح! اضغط (🎮 اللعبة) بالأعلى لاختبار نفسك.");
     }
-  }
-
-  function replayCurrentVoice() {
-    if (!cardsData.length) return;
-    stopAllPlayback(true);
-    var card = cardsData[currentIndex];
-    var voiceChoice = document.getElementById("maleVoiceSelect").value;
-    if (voiceChoice === "off") {
-      setStatus("🔇 الصوت متوقف حالياً، اختر صوتاً من القائمة أولاً.");
-      return;
-    }
-    playMaleVoice(card.speech || card.summary || "", voiceChoice, playbackToken);
   }
 
   function pcmBase64ToWavBlob(base64Str, sampleRate) {
-    var binary = atob(base64Str);
-    var dataLen = binary.length;
-    var buffer = new ArrayBuffer(44 + dataLen);
-    var view = new DataView(buffer);
-
-    function writeString(offset, str) {
-      for (var i = 0; i < str.length; i++) {
-        view.setUint8(offset + i, str.charCodeAt(i));
-      }
-    }
-
-    var numChannels = 1;
-    var bitsPerSample = 16;
-    var byteRate = sampleRate * numChannels * (bitsPerSample / 8);
-    var blockAlign = numChannels * (bitsPerSample / 8);
-
-    writeString(0, "RIFF");
-    view.setUint32(4, 36 + dataLen, true);
-    writeString(8, "WAVE");
-    writeString(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, numChannels, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, byteRate, true);
-    view.setUint16(32, blockAlign, true);
-    view.setUint16(34, bitsPerSample, true);
-    writeString(36, "data");
-    view.setUint32(40, dataLen, true);
-
+    var binary = atob(base64Str), dataLen = binary.length, buffer = new ArrayBuffer(44 + dataLen), view = new DataView(buffer);
+    function writeString(o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
+    writeString(0, "RIFF"); view.setUint32(4, 36 + dataLen, true); writeString(8, "WAVE"); writeString(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeString(36, "data"); view.setUint32(40, dataLen, true);
     var bytes = new Uint8Array(buffer, 44);
-    for (var j = 0; j < dataLen; j++) {
-      bytes[j] = binary.charCodeAt(j);
-    }
-
+    for (var j = 0; j < dataLen; j++) bytes[j] = binary.charCodeAt(j);
     return new Blob([buffer], { type: "audio/wav" });
   }
 
   async function requestMaleGeminiTts(text, apiKey, voiceName, ttsModel, signal) {
-    var ttsUrl =
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(ttsModel) +
-      ":generateContent?key=" +
-      encodeURIComponent(apiKey);
-
+    var ttsUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(ttsModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
     var res = await fetch(ttsUrl, {
       method: "POST",
       signal: signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: "اقرأ هذا الشرح بصوت معلم رجالي عربي واضح ومريح:\n" + text }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: voiceName }
-            }
-          }
-        }
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } } } }
       })
     });
-
     var data = await res.json();
-    if (!res.ok || data.error) {
-      throw new Error((data && data.error && data.error.message) || ("TTS HTTP " + res.status));
-    }
-
-    var inlineData =
-      data &&
-      data.candidates &&
-      data.candidates[0] &&
-      data.candidates[0].content &&
-      data.candidates[0].content.parts &&
-      data.candidates[0].content.parts[0] &&
-      data.candidates[0].content.parts[0].inlineData;
-
-    if (!inlineData || !inlineData.data) {
-      throw new Error("لم يرجع بيانات صوتية");
-    }
-
+    if (!res.ok || data.error) throw new Error((data && data.error && data.error.message) || ("TTS HTTP " + res.status));
+    var inlineData = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].inlineData;
+    if (!inlineData || !inlineData.data) throw new Error("لم يرجع بيانات صوتية");
     var mime = String(inlineData.mimeType || "").toLowerCase();
     if (mime.indexOf("pcm") !== -1 || mime.indexOf("l16") !== -1 || !mime) {
-      var rateMatch = mime.match(/rate=(\d+)/);
-      var sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-      return pcmBase64ToWavBlob(inlineData.data, sampleRate);
+      return pcmBase64ToWavBlob(inlineData.data, parseInt((mime.match(/rate=(\d+)/) || [, 24000])[1], 10));
     }
-
-    var binary = atob(inlineData.data);
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
+    var binary = atob(inlineData.data), bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return new Blob([bytes], { type: inlineData.mimeType });
   }
 
-  // تثبيت الصوت المختار وعدم التبديل التلقائي لصوت آخر أو صوت روبوتي
   async function playMaleVoice(text, voiceChoice, myToken) {
     if (!text || voiceChoice === "off" || myToken !== playbackToken) return Promise.resolve();
-
-    if (voiceChoice === "browser-male") {
-      return speakBrowserMaleOnly(text, myToken);
-    }
+    if (voiceChoice === "browser-male") return speakBrowserMaleOnly(text, myToken);
 
     var apiKey = "";
-    try {
-      apiKey = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem("gemini_study_key") || "";
-    } catch (e) {}
-
-    if (!apiKey) {
-      setStatus("⚠️ أضف مفتاح Gemini API لاستخدام الصوت (" + voiceChoice + ").");
-      return Promise.resolve();
-    }
+    try { apiKey = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem("gemini_study_key") || ""; } catch (e) {}
+    if (!apiKey) return Promise.resolve();
 
     var ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
     for (var m = 0; m < ttsModels.length; m++) {
@@ -1387,92 +1133,46 @@
         if (err && err.name === "AbortError") return Promise.resolve();
       }
     }
-
-    if (myToken === playbackToken) {
-      setStatus("⏸️ توقف الصوت (" + voiceChoice + ") مؤقتاً. اضغط (إعادة الاستماع) للمحاولة.");
-    }
+    if (myToken === playbackToken) setStatus("⏸️ توقف الصوت (" + voiceChoice + ") مؤقتاً؛ لن يتم التبديل لصوت روبوتي.");
     return Promise.resolve();
   }
 
   function playAudioBlob(blob, myToken) {
     return new Promise(function (resolve) {
-      if (myToken !== playbackToken) {
-        resolve();
-        return;
-      }
+      if (myToken !== playbackToken) return resolve();
       try {
         if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = URL.createObjectURL(blob);
-
         var player = document.getElementById("aiAudioPlayer");
         player.style.display = "inline-block";
         player.src = currentAudioUrl;
-
-        var done = function () {
-          activeAudioResolver = null;
-          resolve();
-        };
+        var done = function () { activeAudioResolver = null; resolve(); };
         activeAudioResolver = done;
-
-        player.onended = done;
-        player.onerror = done;
-
-        var playPromise = player.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(function () {
-            setStatus("▶️ اضغط تشغيل في مشغل الصوت بالأسفل.");
-            done();
-          });
-        }
-      } catch (e) {
-        resolve();
-      }
+        player.onended = done; player.onerror = done;
+        var p = player.play();
+        if (p && typeof p.catch === "function") p.catch(done);
+      } catch (e) { resolve(); }
     });
   }
 
   function speakBrowserMaleOnly(text, myToken) {
     return new Promise(function (resolve) {
-      if (myToken !== playbackToken) {
-        resolve();
-        return;
-      }
+      if (myToken !== playbackToken || !("speechSynthesis" in window)) return resolve();
       try {
-        if (!("speechSynthesis" in window)) {
-          resolve();
-          return;
-        }
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        var voices = window.speechSynthesis.getVoices() || [];
-        var maleVoice = voices.find(function (v) {
-          return /ar/i.test(v.lang) && /naayf|hamed|tarik|male|man/i.test(v.name);
-        }) || voices.find(function (v) {
-          return /ar/i.test(v.lang);
-        });
-        if (maleVoice) u.voice = maleVoice;
-        u.lang = maleVoice && maleVoice.lang ? maleVoice.lang : "ar-SA";
-        u.pitch = 0.85;
-        u.rate = 0.96;
-
-        var done = function () {
-          activeAudioResolver = null;
-          resolve();
-        };
+        u.lang = "ar-SA"; u.pitch = 0.85; u.rate = 0.95;
+        var done = function () { activeAudioResolver = null; resolve(); };
         activeAudioResolver = done;
-        u.onend = done;
-        u.onerror = done;
+        u.onend = done; u.onerror = done;
         window.speechSynthesis.speak(u);
-      } catch (e) {
-        resolve();
-      }
+      } catch (e) { resolve(); }
     });
   }
 
   function startTopicGame(questions) {
     gameQuestions = Array.isArray(questions) ? questions : [];
-    qIndex = 0;
-    xpScore = 0;
-    streakCount = 0;
+    qIndex = 0; xpScore = 0; streakCount = 0;
     updateGameBadges();
     renderTopicQuestion();
   }
@@ -1481,240 +1181,118 @@
     if (timerInterval) clearInterval(timerInterval);
     if (activeViewMode !== "game") return;
     timeLeft = 20;
-    var timerEl = document.getElementById("qTimer");
-    if (timerEl) timerEl.textContent = "⏱️ الوقت: " + timeLeft + "ث";
-
+    var el = document.getElementById("qTimer");
+    if (el) el.textContent = "⏱️ الوقت: " + timeLeft + "ث";
     timerInterval = setInterval(function () {
       timeLeft -= 1;
-      var el = document.getElementById("qTimer");
-      if (el) el.textContent = "⏱️ الوقت: " + Math.max(0, timeLeft) + "ث";
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        timeoutQuestion();
-      }
+      var tEl = document.getElementById("qTimer");
+      if (tEl) tEl.textContent = "⏱️ الوقت: " + Math.max(0, timeLeft) + "ث";
+      if (timeLeft <= 0) { clearInterval(timerInterval); timeoutQuestion(); }
     }, 1000);
   }
 
   function timeoutQuestion() {
-    var allBtns = document.querySelectorAll(".opt-btn");
-    if (!allBtns.length || allBtns[0].disabled) return;
-    allBtns.forEach(function (b) { b.disabled = true; });
+    var btns = document.querySelectorAll(".opt-btn");
+    if (!btns.length || btns[0].disabled) return;
+    btns.forEach(function (b) { b.disabled = true; });
     var item = gameQuestions[qIndex] || {};
     var correct = Number(item.answerIndex || 0);
-    if (allBtns[correct]) allBtns[correct].classList.add("correct");
-    streakCount = 0;
-    updateGameBadges();
-
-    var feedback = document.getElementById("gameFeedback");
-    if (feedback) {
-      feedback.style.color = "var(--danger)";
-      feedback.innerHTML = "⏰ انتهى الوقت! الإجابة الصحيحة محددة باللون الأخضر." + (item.explanation ? " — " + escapeHtml(item.explanation) : "");
-    }
-    var nextBox = document.getElementById("nextQBox");
-    if (nextBox) {
-      nextBox.innerHTML =
-        '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' +
-        (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") +
-        "</button>";
-    }
+    if (btns[correct]) btns[correct].classList.add("correct");
+    streakCount = 0; updateGameBadges();
+    var fb = document.getElementById("gameFeedback");
+    if (fb) { fb.style.color = "var(--danger)"; fb.innerHTML = "⏰ انتهى الوقت!"; }
+    var nb = document.getElementById("nextQBox");
+    if (nb) nb.innerHTML = '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' + (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") + "</button>";
   }
 
   function renderTopicQuestion() {
     var container = document.getElementById("quizContainer");
     if (timerInterval) clearInterval(timerInterval);
-
     if (!gameQuestions.length) {
-      container.innerHTML =
-        '<div class="game-quiz-card"><h3 style="margin:0;">🎮 لعبة اختبار الفهم</h3><p style="margin:0;color:var(--muted);">ابدأ شرح الدرس لتوليد أسئلة اللعبة.</p></div>';
+      container.innerHTML = '<div class="game-quiz-card"><h3 style="margin:0;">🎮 لعبة اختبار الفهم</h3><p style="margin:0;color:var(--muted);">ابدأ شرح الدرس لتوليد أسئلة اللعبة.</p></div>';
       return;
     }
-
     if (qIndex >= gameQuestions.length) {
-      var rank = xpScore >= 120 ? "🥇 بطل الدرس" : xpScore >= 60 ? "🥈 متقن ممتاز" : "🥉 بداية موفقة";
-      container.innerHTML =
-        '<div class="game-quiz-card">' +
-        '<h3 style="margin:0;">🏆 انتهت اللعبة! — ' + rank + "</h3>" +
-        '<p style="margin:0;">مجموع نقاطك: <strong>' + xpScore + '</strong> XP | أطول سلسلة صحيحة: <strong>' + streakCount + '</strong></p>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-        '<button type="button" class="btn" onclick="startTopicGame(gameQuestions)">🔁 العب التحدي مرة أخرى</button>' +
-        '<button type="button" class="btn btn-ghost" onclick="switchViewMode(\'explain\')">📚 العودة للشرح</button>' +
-        "</div>" +
-        "</div>";
+      container.innerHTML = '<div class="game-quiz-card"><h3 style="margin:0;">🏆 انتهت اللعبة!</h3><p style="margin:0;">نقاطك: <strong>' + xpScore + '</strong></p><button type="button" class="btn" onclick="startTopicGame(gameQuestions)">🔁 العب مرة أخرى</button></div>';
       return;
     }
-
     var item = gameQuestions[qIndex];
     var pct = Math.round((qIndex / gameQuestions.length) * 100);
-    var qTypeLabel = item.typeBadge || "اختبر نفسك";
-
-    var optionsHtml = (item.options || []).map(function (opt, idx) {
-      return (
-        '<button type="button" class="opt-btn" onclick="answerTopicQuestion(' +
-        idx +
-        ", " +
-        Number(item.answerIndex || 0) +
-        ', this)">' +
-        escapeHtml(opt) +
-        "</button>"
-      );
-    }).join("");
-
     container.innerHTML =
-      '<div class="game-quiz-card">' +
-      '<div class="game-top-bar">' +
-      "<strong>🎮 سؤال " + (qIndex + 1) + " من " + gameQuestions.length + " (" + escapeHtml(qTypeLabel) + ")</strong>" +
-      '<span class="timer-pill" id="qTimer">⏱️ الوقت: 20ث</span>' +
-      "</div>" +
+      '<div class="game-quiz-card"><div class="game-top-bar"><strong>🎮 سؤال ' + (qIndex + 1) + ' من ' + gameQuestions.length + '</strong><span class="timer-pill" id="qTimer">⏱️ الوقت: 20ث</span></div>' +
       '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-      '<div style="font-size:1.05rem;font-weight:bold;">' + escapeHtml(item.question || "") + "</div>" +
-      '<div class="quiz-options">' + optionsHtml + "</div>" +
-      '<div id="gameFeedback" style="font-size:0.92rem;font-weight:bold;"></div>' +
-      '<div id="nextQBox"></div>' +
-      "</div>";
-
+      '<div style="font-size:1.08rem;font-weight:bold;">' + escapeHtml(item.question || "") + '</div>' +
+      '<div class="quiz-options">' + (item.options || []).map(function (opt, idx) {
+        return '<button type="button" class="opt-btn" onclick="answerTopicQuestion(' + idx + ',' + Number(item.answerIndex || 0) + ',this)">' + escapeHtml(opt) + "</button>";
+      }).join("") + '</div><div id="gameFeedback" style="font-size:0.95rem;font-weight:bold;"></div><div id="nextQBox"></div></div>';
     startQuestionTimer();
   }
 
   function answerTopicQuestion(chosen, correct, btnEl) {
     if (timerInterval) clearInterval(timerInterval);
-    var allBtns = document.querySelectorAll(".opt-btn");
-    allBtns.forEach(function (b) { b.disabled = true; });
-    var feedback = document.getElementById("gameFeedback");
-    var item = gameQuestions[qIndex] || {};
-    var exp = item.explanation ? " — " + escapeHtml(item.explanation) : "";
-
+    var btns = document.querySelectorAll(".opt-btn");
+    btns.forEach(function (b) { b.disabled = true; });
+    var fb = document.getElementById("gameFeedback");
     if (chosen === correct) {
-      btnEl.classList.add("correct");
-      streakCount += 1;
-      var speedBonus = Math.max(5, Math.floor(timeLeft / 2));
-      var streakBonus = streakCount > 1 ? 10 : 0;
-      var earned = 25 + speedBonus + streakBonus;
-      xpScore += earned;
-      updateGameBadges();
-      feedback.style.color = "var(--success)";
-      feedback.innerHTML = "🎉 إجابة صحيحة! +" + earned + " نقطة." + exp;
+      btnEl.classList.add("correct"); streakCount += 1; xpScore += 30; updateGameBadges();
+      fb.style.color = "var(--success)"; fb.innerHTML = "🎉 إجابة صحيحة! +30";
     } else {
-      btnEl.classList.add("wrong");
-      streakCount = 0;
-      updateGameBadges();
-      if (allBtns[correct]) allBtns[correct].classList.add("correct");
-      feedback.style.color = "var(--danger)";
-      feedback.innerHTML = "❌ إجابة غير صحيحة! الصحيح باللون الأخضر." + exp;
+      btnEl.classList.add("wrong"); streakCount = 0; updateGameBadges();
+      if (btns[correct]) btns[correct].classList.add("correct");
+      fb.style.color = "var(--danger)"; fb.innerHTML = "❌ إجابة غير صحيحة!";
     }
-
-    document.getElementById("nextQBox").innerHTML =
-      '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' +
-      (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") +
-      "</button>";
+    document.getElementById("nextQBox").innerHTML = '<button type="button" class="btn" style="margin-top:6px;" onclick="nextTopicQuestion()">' + (qIndex + 1 < gameQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆") + "</button>";
   }
 
-  function nextTopicQuestion() {
-    qIndex += 1;
-    renderTopicQuestion();
-  }
+  function nextTopicQuestion() { qIndex += 1; renderTopicQuestion(); }
 
   function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   async function generateLessonWithFallback(preferredModel, apiKey, prompt) {
     var cleanPreferred = sanitizeModelName(preferredModel);
-    var candidates = [
-      cleanPreferred,
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-3-flash-preview"
-    ].filter(function (item, index, arr) {
-      return item && arr.indexOf(item) === index;
-    });
-
+    var candidates = [cleanPreferred, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview"].filter(function (item, idx, arr) { return item && arr.indexOf(item) === idx; });
+    var parts = [{ text: prompt }];
+    if (uploadedImageBase64 && uploadedImageMime) {
+      parts.push({ inlineData: { mimeType: uploadedImageMime, data: uploadedImageBase64 } });
+    }
     var lastError = null;
-
     for (var i = 0; i < candidates.length; i++) {
       var m = candidates[i];
       try {
         setStatus("⚡ جاري التوليد السريع عبر (" + m + ")...");
-        var url =
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(m) +
-          ":generateContent?key=" +
-          encodeURIComponent(apiKey);
-
-        var res = await fetch(url, {
+        var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.4
-            }
-          })
+          body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } })
         });
-
         var data = await res.json();
-        if (!res.ok || data.error) {
-          var errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-          lastError = new Error(m + ": " + errMsg);
-          continue;
-        }
-
-        var raw =
-          (data &&
-            data.candidates &&
-            data.candidates[0] &&
-            data.candidates[0].content &&
-            data.candidates[0].content.parts &&
-            data.candidates[0].content.parts[0] &&
-            data.candidates[0].content.parts[0].text) || "{}";
-
+        if (!res.ok || data.error) { lastError = new Error(m + ": " + ((data && data.error && data.error.message) || res.status)); continue; }
+        var raw = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "{}";
         try { localStorage.setItem("gemini_study_model", m); } catch (e) {}
         document.getElementById("modelInput").value = m;
         return { parsed: safeParseJson(raw), usedModel: m };
-      } catch (e) {
-        lastError = e;
-      }
+      } catch (e) { lastError = e; }
     }
-
     throw lastError || new Error("تعذر الاتصال بالنماذج حالياً.");
   }
 
   async function startStudy() {
-    var storedKey = "";
-    var storedModel = "";
-    try {
-      storedKey = localStorage.getItem("gemini_study_key") || "";
-      storedModel = localStorage.getItem("gemini_study_model") || "";
-    } catch (e) {}
-
+    var storedKey = "", storedModel = "";
+    try { storedKey = localStorage.getItem("gemini_study_key") || ""; storedModel = localStorage.getItem("gemini_study_model") || ""; } catch (e) {}
     var apiKey = document.getElementById("apiKeyInput").value.trim() || storedKey;
     var model = sanitizeModelName(document.getElementById("modelInput").value || storedModel);
     document.getElementById("modelInput").value = model;
-
     var topicInput = document.getElementById("topicInput").value.trim();
     var hiddenText = document.getElementById("lessonText").value.trim();
     var mode = document.getElementById("studyMode").value;
-
     var sourceContent = hiddenText || topicInput;
 
-    if (!apiKey) {
-      alert("الرجاء إدخال مفتاح Gemini API أولاً.");
-      return;
-    }
-    if (!sourceContent) {
-      alert("الرجاء رفع ملف، أو كتابة عنوان/موضوع الدرس.");
-      return;
-    }
+    if (!apiKey) return alert("الرجاء إدخال مفتاح Gemini API أولاً.");
+    if (!sourceContent && !uploadedImageBase64) return alert("الرجاء رفع ملف أو صورة، أو كتابة عنوان/موضوع الدرس.");
 
-    try {
-      localStorage.setItem("gemini_study_key", apiKey);
-      localStorage.setItem("gemini_study_model", model);
-    } catch (e) {}
-
+    try { localStorage.setItem("gemini_study_key", apiKey); localStorage.setItem("gemini_study_model", model); } catch (e) {}
     stopAllPlayback(true);
     switchViewMode("explain");
     var myToken = playbackToken;
@@ -1725,49 +1303,19 @@
     var prompt =
       "أنت معلم ثانوي (" + mode + "). أنشئ 4 بطاقات شرح مختصرة و5 أسئلة لعبة مبنية مباشرة على الدرس.\n" +
       "JSON فقط بدون أي نص إضافي:\n" +
-      '{\n' +
-      '  "topic": "عنوان مختصر",\n' +
-      '  "cards": [\n' +
-      '    {\n' +
-      '      "tag": "فكرة",\n' +
-      '      "title": "عنوان قصير",\n' +
-      '      "summary": "شرح واضح ومباشر",\n' +
-      '      "keyPoints": ["نقطة 1", "نقطة 2", "نقطة 3"],\n' +
-      '      "tip": "تنبيه سريع",\n' +
-      '      "recallQuestion": "سؤال تذكر",\n' +
-      '      "recallAnswer": "إجابة مختصرة",\n' +
-      '      "speech": "شرح صوتي واضح"\n' +
-      '    }\n' +
-      '  ],\n' +
-      '  "questions": [\n' +
-      '    {\n' +
-      '      "typeBadge": "اختبر نفسك",\n' +
-      '      "question": "سؤال على الدرس",\n' +
-      '      "options": ["أ", "ب", "ج", "د"],\n' +
-      '      "answerIndex": 0,\n' +
-      '      "explanation": "سبب الإجابة"\n' +
-      '    }\n' +
-      '  ]\n' +
-      "}\n\n" +
-      "المحتوى:\n" +
-      sourceContent.slice(0, 4200);
+      '{"topic":"عنوان مختصر","cards":[{"tag":"فكرة","title":"عنوان قصير","summary":"شرح واضح ومباشر","keyPoints":["نقطة 1","نقطة 2","نقطة 3"],"tip":"تنبيه سريع","recallQuestion":"سؤال تذكر","recallAnswer":"إجابة مختصرة","speech":"شرح صوتي واضح"}],"questions":[{"typeBadge":"اختبر نفسك","question":"سؤال على الدرس","options":["أ","ب","ج","د"],"answerIndex":0,"explanation":"سبب الإجابة"}]}\n\n' +
+      "المحتوى:\n" + sourceContent.slice(0, 4200);
 
     try {
       var result = await generateLessonWithFallback(model, apiKey, prompt);
       var parsed = result.parsed;
-      if (!Array.isArray(parsed.cards) || !parsed.cards.length) {
-        throw new Error("لم يتم إنشاء بطاقات الدرس.");
-      }
-
+      if (!Array.isArray(parsed.cards) || !parsed.cards.length) throw new Error("لم يتم إنشاء بطاقات الدرس.");
       cardsData = parsed.cards;
       document.getElementById("topicBadge").textContent = parsed.topic || topicInput || "الدرس الحالي";
       startTopicGame(parsed.questions || []);
       document.getElementById("startBtn").disabled = false;
       setStatus("✅ تم التجهيز عبر (" + result.usedModel + ") — جاري الشرح...");
-
-      if (myToken === playbackToken) {
-        await runCardSequenceFrom(0);
-      }
+      if (myToken === playbackToken) await runCardSequenceFrom(0);
     } catch (err) {
       document.getElementById("startBtn").disabled = false;
       setStatus("❌ خطأ: " + (err && err.message ? err.message : "حدث خطأ غير متوقع"));
